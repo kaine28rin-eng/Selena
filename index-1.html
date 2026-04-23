@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>Grice's Maxims — 500 Practice Questions</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
+
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  :root{
+    --bg:#090912;--card:#0e0e1c;--card2:#07070f;
+    --border:#1a1a2e;--muted:#444;--dim:#222;
+    --qty:#f5a623;--qual:#6bcb77;--rel:#e94560;--man:#00b4d8;
+    --acc:#5c6bc0;--text:#ddd;--sub:#777;
+  }
+  html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Lora',Georgia,serif;overflow-x:hidden;}
+  body{display:flex;flex-direction:column;align-items:center;padding:16px 14px 40px;}
+
+  /* Top bar */
+  #topbar{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:560px;margin-bottom:10px;flex-wrap:wrap;gap:8px;}
+  #filters{display:flex;gap:6px;flex-wrap:wrap;}
+  .pill{padding:5px 12px;border-radius:20px;font-family:'IBM Plex Mono',monospace;font-size:11px;cursor:pointer;letter-spacing:.05em;border:1px solid #2a2a3a;background:#0a0a14;color:#555;transition:all .2s;}
+  .pill.active{color:var(--active-c);border-color:var(--active-c);background:#111;}
+  #counter{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);}
+  #counter span{color:var(--qty);}
+
+  /* Progress bar */
+  #progwrap{width:100%;max-width:560px;height:2px;background:#151520;border-radius:2px;margin-bottom:14px;overflow:hidden;}
+  #progfill{height:100%;background:var(--acc);border-radius:2px;transition:width .4s ease;}
+
+  /* Card */
+  #card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px 18px;width:100%;max-width:560px;display:flex;flex-direction:column;gap:14px;}
+  #qlabel{color:#444;font-size:11px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.1em;}
+  #sentence{color:var(--text);font-size:15px;line-height:1.75;padding:12px 16px;background:var(--card2);border-radius:6px;font-style:italic;border-left:3px solid var(--acc);}
+  .sec-label{color:#555;font-size:11px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.08em;}
+
+  /* Option grids */
+  .opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .opt-btn{padding:11px 14px;border-radius:8px;font-size:13px;text-align:left;font-family:'IBM Plex Mono',monospace;transition:all .15s;cursor:pointer;background:#0d0d18;border:1px solid #1e1e2e;color:#777;width:100%;}
+  .opt-btn:disabled{cursor:default;}
+  .opt-btn.selected{background:#111;border-color:#aaa;color:#ccc;}
+  .opt-btn.correct{background:#0d1f10;border-color:#6bcb77;color:#6bcb77;}
+  .opt-btn.wrong{background:#1f0d10;border-color:#e94560;color:#e94560;}
+
+  /* Submit / Next */
+  #submit-btn{padding:12px 20px;border-radius:8px;border:none;font-weight:700;font-size:13px;font-family:'IBM Plex Mono',monospace;letter-spacing:.05em;width:100%;cursor:default;background:#1a1a2a;color:#444;transition:all .2s;}
+  #submit-btn.ready{background:var(--acc);color:#fff;cursor:pointer;}
+  #explain-btn{padding:10px 20px;border-radius:8px;border:1px solid #333;font-weight:600;font-size:12px;font-family:'IBM Plex Mono',monospace;letter-spacing:.05em;width:100%;cursor:pointer;background:#111;color:#888;transition:all .2s;display:none;}
+  #explain-btn:hover{border-color:#666;color:#ccc;}
+  #explanation-box{background:var(--card2);border:1px solid #2a2a3a;border-radius:8px;padding:14px 16px;display:none;}
+  #ai-text{color:#bbb;font-size:13.5px;line-height:1.85;}
+  #next-btn{padding:12px 20px;border-radius:8px;border:none;font-weight:700;font-size:13px;font-family:'IBM Plex Mono',monospace;letter-spacing:.05em;align-self:flex-end;background:#1e3a5f;color:#90caf9;cursor:pointer;display:none;}
+
+  /* Result box */
+  #result-box{background:var(--card2);border:1px solid #333;border-radius:8px;padding:14px 16px;display:none;}
+  #result-title{font-weight:700;font-size:14px;}
+
+  /* Done screen */
+  #done-screen{display:none;background:#111;border:1px solid #222;border-radius:16px;padding:36px 28px;max-width:380px;width:100%;flex-direction:column;align-items:center;gap:10px;text-align:center;margin-top:20px;}
+  #done-screen.show{display:flex;}
+  #done-emoji{font-size:52px;}
+  #done-title{font-size:22px;font-weight:700;color:#eee;}
+  #done-score{font-family:'IBM Plex Mono',monospace;font-size:48px;color:#eee;}
+  #done-pct{color:#777;font-size:13px;}
+  #restart-btn{margin-top:14px;padding:12px 24px;border-radius:8px;border:none;font-weight:700;font-size:13px;font-family:'IBM Plex Mono',monospace;background:#e94560;color:#000;cursor:pointer;}
+
+  /* Info panel */
+  #info-row{display:flex;align-items:center;gap:8px;max-width:560px;width:100%;margin-bottom:6px;}
+  #maxim-badge{font-size:11px;font-family:'IBM Plex Mono',monospace;letter-spacing:.1em;padding:4px 12px;border-radius:4px;text-transform:uppercase;border:1px solid #333;}
+  #info-btn{width:22px;height:22px;border-radius:50%;border:1px solid #333;background:#111;color:#666;font-size:12px;cursor:pointer;font-family:'IBM Plex Mono',monospace;flex-shrink:0;}
+  #info-panel{display:none;background:#0d0d1a;border:1px solid #333;border-radius:8px;padding:14px 16px;font-size:13px;color:#aaa;line-height:1.7;width:100%;max-width:560px;margin-bottom:10px;}
+  #info-panel.show{display:block;}
+  #info-panel b{color:#ccc;}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div id="filters">
+    <button class="pill active" style="--active-c:#888" onclick="setFilter('All')">All</button>
+    <button class="pill" style="--active-c:#f5a623" onclick="setFilter('Quantity')">📏 Quantity</button>
+    <button class="pill" style="--active-c:#6bcb77" onclick="setFilter('Quality')">✅ Quality</button>
+    <button class="pill" style="--active-c:#e94560" onclick="setFilter('Relevance')">🎯 Relevance</button>
+    <button class="pill" style="--active-c:#00b4d8" onclick="setFilter('Manner')">🗣️ Manner</button>
+  </div>
+  <div id="counter">1/500 · <span id="score-display">0</span>pt</div>
+</div>
+
+<div id="progwrap"><div id="progfill" style="width:0%"></div></div>
+
+<div id="info-row">
+  <div id="maxim-badge">📏 Maxim of Quantity</div>
+  <button id="info-btn" onclick="toggleInfo()">?</button>
+</div>
+<div id="info-panel">
+  <div id="info-maxim-title" style="font-weight:700;margin-bottom:6px;"></div>
+  <div id="info-rule"></div><br>
+  <div id="info-flouting"></div><br>
+  <div id="info-violating"></div>
+</div>
+
+<div id="card">
+  <div id="qlabel">What is happening in this exchange?</div>
+  <div id="sentence"></div>
+
+  <div class="sec-label">① Which maxim is being affected?</div>
+  <div class="opt-grid" id="maxim-grid">
+    <button class="opt-btn" onclick="pickMaxim('Quantity')">📏 Quantity</button>
+    <button class="opt-btn" onclick="pickMaxim('Quality')">✅ Quality</button>
+    <button class="opt-btn" onclick="pickMaxim('Relevance')">🎯 Relevance</button>
+    <button class="opt-btn" onclick="pickMaxim('Manner')">🗣️ Manner</button>
+  </div>
+
+  <div class="sec-label">② Is the speaker flouting or violating it?</div>
+  <div class="opt-grid" id="type-grid">
+    <button class="opt-btn" onclick="pickType('Flouting')">👁️ Flouting</button>
+    <button class="opt-btn" onclick="pickType('Violating')">🚫 Violating</button>
+  </div>
+
+  <button id="submit-btn" onclick="submitAnswer()">Check Answer →</button>
+
+  <div id="result-box">
+    <div id="result-title"></div>
+  </div>
+
+  <button id="explain-btn" onclick="showExplanation()">Show Explanation</button>
+  <div id="explanation-box">
+    <div id="ai-text"></div>
+  </div>
+
+  <button id="next-btn" onclick="nextQuestion()">Next →</button>
+</div>
+
+<div id="done-screen">
+  <div id="done-emoji">📚</div>
+  <div id="done-title">Session Complete</div>
+  <div id="done-score">0<span style="color:#555;font-size:26px">/0</span></div>
+  <div id="done-pct">0% accuracy</div>
+  <button id="restart-btn" onclick="restart()">Try Again</button>
+</div>
+
+<script>
+const MAXIM_META = {
+  Quantity:  {color:"#f5a623", emoji:"📏", rule:"Be as informative as required — not more, not less.", flouting:"The speaker deliberately gives too little (or too much) information, expecting the listener to draw an inference.", violating:"The speaker withholds information to deceive, with no cooperative intent."},
+  Quality:   {color:"#6bcb77", emoji:"✅", rule:"Say only what you believe to be true and have evidence for.", flouting:"The speaker says something obviously false (irony, hyperbole, sarcasm), trusting the listener to detect the untruth and infer the real meaning.", violating:"The speaker says something false with intent to deceive — lying, fabricating, forging."},
+  Relevance: {color:"#e94560", emoji:"🎯", rule:"Say things that are relevant to the conversation.", flouting:"The speaker gives a seemingly off-topic reply, trusting the listener to find the hidden connection and infer the real message.", violating:"The speaker deliberately misleads by introducing truly unrelated information to confuse or derail."},
+  Manner:    {color:"#00b4d8", emoji:"🗣️", rule:"Be clear, brief, orderly — avoid obscurity and ambiguity.", flouting:"The speaker is deliberately vague, long-winded, or roundabout, prompting the listener to infer something from the unusual style.", violating:"The speaker is obscure with genuine intent to confuse or hide information."},
+};
+
+const ALL_Q = [
+  {id:1,sentence:`A: "Did you study for the exam?" B: "Yes."`,maxim:"Quantity",type:"Flouting"},
+  {id:2,sentence:`A: "How are you?" B: "Well, I woke up at 6am, had coffee, felt okay, then a bit tired around 10, then better after lunch…"`,maxim:"Quantity",type:"Flouting"},
+  {id:3,sentence:`A: "Is she married?" B: "She has a ring on her finger."`,maxim:"Quantity",type:"Flouting"},
+  {id:4,sentence:`A: "Did you pass the exam?" B: "I showed up."`,maxim:"Quantity",type:"Flouting"},
+  {id:5,sentence:`A: "What did the doctor say?" B: "He said things." (intentionally hiding the diagnosis)`,maxim:"Quantity",type:"Violating"},
+  {id:6,sentence:`A: "Did you eat?" B: "I was in the kitchen."`,maxim:"Quantity",type:"Flouting"},
+  {id:7,sentence:`A: "Is he coming?" B: "He packed his bag."`,maxim:"Quantity",type:"Flouting"},
+  {id:8,sentence:`A: "Did she call?" B: "There was a missed call."`,maxim:"Quantity",type:"Flouting"},
+  {id:9,sentence:`A: "Where were you?" B: "Out."`,maxim:"Quantity",type:"Flouting"},
+  {id:10,sentence:`A: "Is the food good?" B: "It's edible."`,maxim:"Quantity",type:"Flouting"},
+  {id:11,sentence:`A: "What do you think of my essay?" B: "You used a lot of words."`,maxim:"Quantity",type:"Flouting"},
+  {id:12,sentence:`A: "Did you finish the report?" B: "I opened the file."`,maxim:"Quantity",type:"Flouting"},
+  {id:13,sentence:`A: "Is he a good professor?" B: "He shows up to class."`,maxim:"Quantity",type:"Flouting"},
+  {id:14,sentence:`A: "What did you do this weekend?" B: "Stuff." (deliberately vague to deceive)`,maxim:"Quantity",type:"Violating"},
+  {id:15,sentence:`A: "Did you like the movie?" B: "The cinematography was interesting."`,maxim:"Quantity",type:"Flouting"},
+  {id:16,sentence:`A: "Did you call the plumber?" B: "I have his number saved."`,maxim:"Quantity",type:"Flouting"},
+  {id:17,sentence:`A: "Are you dating anyone?" B: "I've been spending a lot of time with someone lately."`,maxim:"Quantity",type:"Flouting"},
+  {id:18,sentence:`A: "Did you apologize to her?" B: "I sent her a message."`,maxim:"Quantity",type:"Flouting"},
+  {id:19,sentence:`A: "Are you angry?" B: "I'm fine." (said with clear irritation)`,maxim:"Quantity",type:"Flouting"},
+  {id:20,sentence:`A: "Is this seat taken?" B: "Someone was sitting there."`,maxim:"Quantity",type:"Flouting"},
+  {id:21,sentence:`A: "Did the test go well?" B: "I handed it in."`,maxim:"Quantity",type:"Flouting"},
+  {id:22,sentence:`A: "Have you read the book?" B: "I've read… parts."`,maxim:"Quantity",type:"Flouting"},
+  {id:23,sentence:`A: "What's the weather like?" B: "Bring a jacket."`,maxim:"Quantity",type:"Flouting"},
+  {id:24,sentence:`A: "Are you enjoying the course?" B: "The professor has very clear handwriting."`,maxim:"Quantity",type:"Flouting"},
+  {id:25,sentence:`A: "Did you vote?" B: "I went to the polling station."`,maxim:"Quantity",type:"Flouting"},
+  {id:26,sentence:`A: "Can she drive?" B: "She has a license."`,maxim:"Quantity",type:"Flouting"},
+  {id:27,sentence:`A: "Do you trust him?" B: "He's never been caught lying."`,maxim:"Quantity",type:"Flouting"},
+  {id:28,sentence:`A: "Was the speech good?" B: "It was long."`,maxim:"Quantity",type:"Flouting"},
+  {id:29,sentence:`A: "Can he cook?" B: "He owns a pan."`,maxim:"Quantity",type:"Flouting"},
+  {id:30,sentence:`A: "Did you buy the tickets?" B: "I checked the website."`,maxim:"Quantity",type:"Flouting"},
+  {id:31,sentence:`A: "What happened at the meeting?" B: "Things were discussed." (hiding a conflict)`,maxim:"Quantity",type:"Violating"},
+  {id:32,sentence:`A: "What's your plan for tomorrow?" B: "We'll figure it out." (no real plan exists)`,maxim:"Quantity",type:"Violating"},
+  {id:33,sentence:`A: "What were the results?" B: "Mixed." (deliberately vague)`,maxim:"Quantity",type:"Violating"},
+  {id:34,sentence:`A: "What does the contract say?" B: "Legal stuff." (hiding unfavorable terms)`,maxim:"Quantity",type:"Violating"},
+  {id:35,sentence:`A: "How much did it cost?" B: "More than expected." (hiding the real amount)`,maxim:"Quantity",type:"Violating"},
+  {id:36,sentence:`A: "Did he say yes?" B: "He didn't say no."`,maxim:"Quantity",type:"Flouting"},
+  {id:37,sentence:`A: "Is it expensive?" B: "Bring your credit card."`,maxim:"Quantity",type:"Flouting"},
+  {id:38,sentence:`A: "Can you fix this?" B: "I'm an engineer."`,maxim:"Quantity",type:"Flouting"},
+  {id:39,sentence:`A: "Did she forgive you?" B: "She still answers my calls."`,maxim:"Quantity",type:"Flouting"},
+  {id:40,sentence:`A: "Are you ready to commit?" B: "I'm… thinking about it."`,maxim:"Quantity",type:"Flouting"},
+  {id:41,sentence:`A: "Is he qualified?" B: "He has a certificate framed on his wall."`,maxim:"Quantity",type:"Flouting"},
+  {id:42,sentence:`A: "Did you clean the house?" B: "I vacuumed the living room."`,maxim:"Quantity",type:"Flouting"},
+  {id:43,sentence:`A: "When is the deadline?" B: "Soon." (deliberately vague to avoid pressure)`,maxim:"Quantity",type:"Violating"},
+  {id:44,sentence:`A: "Who broke it?" B: "Someone did." (knowing who but hiding it)`,maxim:"Quantity",type:"Violating"},
+  {id:45,sentence:`A: "What happened to the money?" B: "It was used." (concealing misuse)`,maxim:"Quantity",type:"Violating"},
+  {id:46,sentence:`A: "Why were you absent?" B: "Personal reasons." (hiding the real cause)`,maxim:"Quantity",type:"Violating"},
+  {id:47,sentence:`A: "Is she happy with the decision?" B: "She didn't say anything."`,maxim:"Quantity",type:"Flouting"},
+  {id:48,sentence:`A: "Was there any damage?" B: "The car looks different."`,maxim:"Quantity",type:"Flouting"},
+  {id:49,sentence:`A: "Is she talented?" B: "She practices a lot."`,maxim:"Quantity",type:"Flouting"},
+  {id:50,sentence:`A: "Did you follow his advice?" B: "I listened carefully."`,maxim:"Quantity",type:"Flouting"},
+  {id:51,sentence:`A: "Was the trip worth it?" B: "We got there."`,maxim:"Quantity",type:"Flouting"},
+  {id:52,sentence:`A: "Did you talk to her?" B: "I nodded when she walked by."`,maxim:"Quantity",type:"Flouting"},
+  {id:53,sentence:`A: "Is this safe to eat?" B: "It hasn't expired yet."`,maxim:"Quantity",type:"Flouting"},
+  {id:54,sentence:`A: "Do you want to go?" B: "I already checked the bus schedule."`,maxim:"Quantity",type:"Flouting"},
+  {id:55,sentence:`A: "Are you sure about this?" B: "I've thought about it."`,maxim:"Quantity",type:"Flouting"},
+  {id:56,sentence:`A: "What is the prognosis?" B: "Time will tell." (doctor hiding bad news)`,maxim:"Quantity",type:"Violating"},
+  {id:57,sentence:`A: "What are the side effects?" B: "There may be some." (hiding known risks)`,maxim:"Quantity",type:"Violating"},
+  {id:58,sentence:`A: "What exactly happened that night?" B: "Events unfolded." (witness concealing info)`,maxim:"Quantity",type:"Violating"},
+  {id:59,sentence:`A: "How many people were affected?" B: "A number." (official hiding real figure)`,maxim:"Quantity",type:"Violating"},
+  {id:60,sentence:`A: "Did she make the team?" B: "She trains every day."`,maxim:"Quantity",type:"Flouting"},
+  {id:61,sentence:`A: "Is he going to be okay?" B: "He's a fighter."`,maxim:"Quantity",type:"Flouting"},
+  {id:62,sentence:`A: "Are they a couple?" B: "They finish each other's sentences."`,maxim:"Quantity",type:"Flouting"},
+  {id:63,sentence:`A: "Did you book the hotel?" B: "I was on the website."`,maxim:"Quantity",type:"Flouting"},
+  {id:64,sentence:`A: "Is the restaurant open?" B: "There were lights on."`,maxim:"Quantity",type:"Flouting"},
+  {id:65,sentence:`A: "Is the plan good?" B: "It's a plan."`,maxim:"Quantity",type:"Flouting"},
+  {id:66,sentence:`A: "What did the witness say?" B: "Something about the car." (hiding info)`,maxim:"Quantity",type:"Violating"},
+  {id:67,sentence:`A: "What's wrong with the engine?" B: "Something's broken." (mechanic avoiding specifics)`,maxim:"Quantity",type:"Violating"},
+  {id:68,sentence:`A: "What's the diagnosis?" B: "It needs attention." (doctor avoiding disclosure)`,maxim:"Quantity",type:"Violating"},
+  {id:69,sentence:`A: "What did the inspector find?" B: "Some issues." (seller hiding major defects)`,maxim:"Quantity",type:"Violating"},
+  {id:70,sentence:`A: "Is he a good student?" B: "He always comes to class on time."`,maxim:"Quantity",type:"Flouting"},
+  {id:71,sentence:`A: "Did you pass the driving test?" B: "The examiner was very thorough."`,maxim:"Quantity",type:"Flouting"},
+  {id:72,sentence:`A: "Are you well-prepared?" B: "I've been here before."`,maxim:"Quantity",type:"Flouting"},
+  {id:73,sentence:`A: "Did you call the bank?" B: "I'm dealing with it." (not actually dealing with it)`,maxim:"Quantity",type:"Violating"},
+  {id:74,sentence:`A: "What did your lawyer say?" B: "To be careful." (hiding damaging legal advice)`,maxim:"Quantity",type:"Violating"},
+  {id:75,sentence:`A: "What are the terms of the deal?" B: "Standard stuff." (hiding unfavorable clauses)`,maxim:"Quantity",type:"Violating"},
+  {id:76,sentence:`A: "Did the flight get cancelled?" B: "I'm still at home."`,maxim:"Quantity",type:"Flouting"},
+  {id:77,sentence:`A: "Did they fight?" B: "Voices were raised."`,maxim:"Quantity",type:"Flouting"},
+  {id:78,sentence:`A: "Are you okay after the accident?" B: "I walked away."`,maxim:"Quantity",type:"Flouting"},
+  {id:79,sentence:`A: "Did she say yes?" B: "She smiled."`,maxim:"Quantity",type:"Flouting"},
+  {id:80,sentence:`A: "Will you help me?" B: "I'm around this weekend."`,maxim:"Quantity",type:"Flouting"},
+  {id:81,sentence:`A: "Are you leaving?" B: "I called a taxi."`,maxim:"Quantity",type:"Flouting"},
+  {id:82,sentence:`A: "Is the project on track?" B: "The team is working hard."`,maxim:"Quantity",type:"Flouting"},
+  {id:83,sentence:`A: "What exactly did he confess?" B: "Enough." (interrogator hiding details)`,maxim:"Quantity",type:"Violating"},
+  {id:84,sentence:`A: "Why is the road closed?" B: "There's a situation." (hiding accident severity)`,maxim:"Quantity",type:"Violating"},
+  {id:85,sentence:`A: "How bad is the injury?" B: "It's significant." (downplaying severity)`,maxim:"Quantity",type:"Violating"},
+  {id:86,sentence:`A: "What are the charges?" B: "Serious ones." (withholding specifics)`,maxim:"Quantity",type:"Violating"},
+  {id:87,sentence:`A: "Did anyone show up to the event?" B: "A few chairs were occupied."`,maxim:"Quantity",type:"Flouting"},
+  {id:88,sentence:`A: "Is the deal off?" B: "Both parties are still talking."`,maxim:"Quantity",type:"Flouting"},
+  {id:89,sentence:`A: "Did you apologize?" B: "Words were exchanged."`,maxim:"Quantity",type:"Flouting"},
+  {id:90,sentence:`A: "What did he say about me?" B: "He mentioned your name."`,maxim:"Quantity",type:"Flouting"},
+  {id:91,sentence:`A: "Did you study?" B: "My books were open."`,maxim:"Quantity",type:"Flouting"},
+  {id:92,sentence:`A: "How's work?" B: "I still have a job."`,maxim:"Quantity",type:"Flouting"},
+  {id:93,sentence:`A: "Is the project done?" B: "We've made significant progress."`,maxim:"Quantity",type:"Flouting"},
+  {id:94,sentence:`A: "Did she call?" B: "My phone has been busy."`,maxim:"Quantity",type:"Flouting"},
+  {id:95,sentence:`A: "Did he report the problem?" B: "It's being handled." (never reported)`,maxim:"Quantity",type:"Violating"},
+  {id:96,sentence:`A: "What did they decide about your case?" B: "It's ongoing." (hiding outcome)`,maxim:"Quantity",type:"Violating"},
+  {id:97,sentence:`A: "Who is in charge?" B: "Someone will handle it." (hiding lack of leadership)`,maxim:"Quantity",type:"Violating"},
+  {id:98,sentence:`A: "What's in the package?" B: "Items." (deliberately vague at customs)`,maxim:"Quantity",type:"Violating"},
+  {id:99,sentence:`A: "What's happening with the investigation?" B: "It continues." (hiding critical developments)`,maxim:"Quantity",type:"Violating"},
+  {id:100,sentence:`A: "What did the report conclude?" B: "Findings were noted." (hiding damaging conclusions)`,maxim:"Quantity",type:"Violating"},
+  // QUALITY
+  {id:101,sentence:`A: "Did you enjoy the film?" B: "Oh yes, greatest masterpiece of the 21st century." (sarcasm)`,maxim:"Quality",type:"Flouting"},
+  {id:102,sentence:`A: "Is he smart?" B: "Oh sure, Einstein wishes he were him." (irony)`,maxim:"Quality",type:"Flouting"},
+  {id:103,sentence:`A: "How was the traffic?" B: "It moved at the speed of geological change." (hyperbole)`,maxim:"Quality",type:"Flouting"},
+  {id:104,sentence:`A: "How was your Monday?" B: "Mondays are basically a crime against humanity." (hyperbole)`,maxim:"Quality",type:"Flouting"},
+  {id:105,sentence:`A: "Did he lie about his credentials?" B: "He said he had a PhD. He doesn't."`,maxim:"Quality",type:"Violating"},
+  {id:106,sentence:`A: "What do you think of his singing?" B: "The birds outside seemed confused." (irony)`,maxim:"Quality",type:"Flouting"},
+  {id:107,sentence:`A: "Is it hot in here?" B: "I'm basically a human pizza oven right now." (hyperbole)`,maxim:"Quality",type:"Flouting"},
+  {id:108,sentence:`A: "Is the work difficult?" B: "I've seen harder crossword puzzles." (sarcasm — it's very hard)`,maxim:"Quality",type:"Flouting"},
+  {id:109,sentence:`A: "Did she agree?" B: "She nodded — but told me later she hated the idea." (deceptive nod)`,maxim:"Quality",type:"Violating"},
+  {id:110,sentence:`A: "Is he reliable?" B: "He once missed his own going-away party." (humorous exaggeration)`,maxim:"Quality",type:"Flouting"},
+  {id:111,sentence:`A: "How's the new apartment?" B: "It's basically the Ritz Carlton." (hyperbole)`,maxim:"Quality",type:"Flouting"},
+  {id:112,sentence:`A: "Did he apologize?" B: "He said sorry and blamed me in the same breath." (deceptive apology)`,maxim:"Quality",type:"Violating"},
+  {id:113,sentence:`A: "Was the customer service good?" B: "Oh sure, held for an hour then hung up. Excellent." (sarcasm)`,maxim:"Quality",type:"Flouting"},
+  {id:114,sentence:`A: "Is he honest?" B: "He told me he was honest." (said by someone who knows he lies)`,maxim:"Quality",type:"Violating"},
+  {id:115,sentence:`A: "Did he say he was innocent?" B: "Yes — the jury has evidence proving otherwise."`,maxim:"Quality",type:"Violating"},
+  {id:116,sentence:`A: "Is this a genuine painting?" B: "The seller says so — but it's clearly a print."`,maxim:"Quality",type:"Violating"},
+  {id:117,sentence:`A: "What do you think of my cooking?" B: "Gordon Ramsay would be crying — from joy, obviously." (irony)`,maxim:"Quality",type:"Flouting"},
+  {id:118,sentence:`A: "Was the meeting productive?" B: "Oh deeply — two hours, decided nothing." (sarcasm)`,maxim:"Quality",type:"Flouting"},
+  {id:119,sentence:`A: "Did you sleep well?" B: "Like a corpse." (hyperbole)`,maxim:"Quality",type:"Flouting"},
+  {id:120,sentence:`A: "How's his English?" B: "Shakespeare is reportedly jealous." (irony)`,maxim:"Quality",type:"Flouting"},
+  {id:121,sentence:`A: "Did he confess?" B: "He said he wasn't there — five witnesses saw him."`,maxim:"Quality",type:"Violating"},
+  {id:122,sentence:`A: "Is this medicine safe?" B: "The doctor said yes" — knowing undisclosed side effects.`,maxim:"Quality",type:"Violating"},
+  {id:123,sentence:`A: "Is the company profitable?" B: "The CEO says so" — accounts show hidden losses.`,maxim:"Quality",type:"Violating"},
+  {id:124,sentence:`A: "Is this organic?" B: "The label says organic" — contains synthetic pesticides.`,maxim:"Quality",type:"Violating"},
+  {id:125,sentence:`A: "Did you see anything?" B: "Nothing at all." — (she was present the whole time)`,maxim:"Quality",type:"Violating"},
+  {id:126,sentence:`A: "How's the diet going?" B: "Wonderfully — salad after the pizza." (sarcasm)`,maxim:"Quality",type:"Flouting"},
+  {id:127,sentence:`A: "How was your first day?" B: "I aged about 10 years." (hyperbole)`,maxim:"Quality",type:"Flouting"},
+  {id:128,sentence:`A: "Is this a good deal?" B: "Sure, if you enjoy giving money away." (sarcasm)`,maxim:"Quality",type:"Flouting"},
+  {id:129,sentence:`A: "Are you an expert?" B: "He claimed to be — couldn't answer basic questions."`,maxim:"Quality",type:"Violating"},
+  {id:130,sentence:`A: "Did she consent?" B: "She said yes — but was pressured into it."`,maxim:"Quality",type:"Violating"},
+  {id:131,sentence:`A: "How was the concert?" B: "My ears are still processing." (irony for terrible)`,maxim:"Quality",type:"Flouting"},
+  {id:132,sentence:`A: "Was the lecture interesting?" B: "I learned what a 90-minute nap feels like." (sarcasm)`,maxim:"Quality",type:"Flouting"},
+  {id:133,sentence:`A: "Is the report accurate?" B: "The data was manipulated to show better results."`,maxim:"Quality",type:"Violating"},
+  {id:134,sentence:`A: "Was there any corruption?" B: "The official denied it" — but funds were diverted.`,maxim:"Quality",type:"Violating"},
+  {id:135,sentence:`A: "Is he experienced?" B: "He invented the field." (clear hyperbole)`,maxim:"Quality",type:"Flouting"},
+  {id:136,sentence:`A: "How's your French?" B: "Victor Hugo sends his regards." (irony — it's terrible)`,maxim:"Quality",type:"Flouting"},
+  {id:137,sentence:`A: "Were the statistics truthful?" B: "The figures were adjusted before publication."`,maxim:"Quality",type:"Violating"},
+  {id:138,sentence:`A: "Is this a real Rolex?" B: "It's sold as one" — it's a replica.`,maxim:"Quality",type:"Violating"},
+  {id:139,sentence:`A: "Did you file the taxes correctly?" B: "He declared false deductions."`,maxim:"Quality",type:"Violating"},
+  {id:140,sentence:`A: "Is this product gluten-free?" B: "The label says so" — contains wheat flour.`,maxim:"Quality",type:"Violating"},
+  {id:141,sentence:`A: "Was the alibi verified?" B: "He said he was home" — CCTV shows otherwise.`,maxim:"Quality",type:"Violating"},
+  {id:142,sentence:`A: "Is he ambitious?" B: "He wants to colonize Mars by Tuesday." (obvious exaggeration)`,maxim:"Quality",type:"Flouting"},
+  {id:143,sentence:`A: "Is this legal?" B: "The lawyer said it was" — violated three regulations.`,maxim:"Quality",type:"Violating"},
+  {id:144,sentence:`A: "Did the experiment succeed?" B: "The results were fabricated."`,maxim:"Quality",type:"Violating"},
+  {id:145,sentence:`A: "Is he a registered therapist?" B: "He claims to be" — has no license.`,maxim:"Quality",type:"Violating"},
+  {id:146,sentence:`A: "Did she graduate?" B: "She presented a fake diploma."`,maxim:"Quality",type:"Violating"},
+  {id:147,sentence:`A: "How's retirement?" B: "Best vacation that never ends." (ironic)`,maxim:"Quality",type:"Flouting"},
+  {id:148,sentence:`A: "Is she fast?" B: "Glaciers respect her pace." (ironic hyperbole)`,maxim:"Quality",type:"Flouting"},
+  {id:149,sentence:`A: "Is her cooking good?" B: "The smoke alarm is her sous-chef." (humorous)`,maxim:"Quality",type:"Flouting"},
+  {id:150,sentence:`A: "Does he hold grudges?" B: "She remembers things from 2009." (hyperbole)`,maxim:"Quality",type:"Flouting"},
+  {id:151,sentence:`A: "Is the internet fast here?" B: "Carrier pigeons are faster." (hyperbolic irony)`,maxim:"Quality",type:"Flouting"},
+  {id:152,sentence:`A: "Is he a war veteran?" B: "He's never served — but wears the medals."`,maxim:"Quality",type:"Violating"},
+  {id:153,sentence:`A: "Is this charity legitimate?" B: "The funds go directly to the founder's account."`,maxim:"Quality",type:"Violating"},
+  {id:154,sentence:`A: "Is this a fair election?" B: "The votes were altered before counting."`,maxim:"Quality",type:"Violating"},
+  {id:155,sentence:`A: "Did he return the money?" B: "He said he did" — the account still shows the transfer.`,maxim:"Quality",type:"Violating"},
+  {id:156,sentence:`A: "Was the contract signed?" B: "The signature was forged."`,maxim:"Quality",type:"Violating"},
+  {id:157,sentence:`A: "Is he the father?" B: "He said yes" — the DNA test says no.`,maxim:"Quality",type:"Violating"},
+  {id:158,sentence:`A: "Is it cold?" B: "Polar bears are complaining." (hyperbole)`,maxim:"Quality",type:"Flouting"},
+  {id:159,sentence:`A: "Does he talk a lot?" B: "He could narrate a silent film." (hyperbole)`,maxim:"Quality",type:"Flouting"},
+  {id:160,sentence:`A: "Is this an original manuscript?" B: "It's authenticated" — printed on modern paper.`,maxim:"Quality",type:"Violating"},
+  {id:161,sentence:`A: "Is the software licensed?" B: "The company says yes" — it's pirated.`,maxim:"Quality",type:"Violating"},
+  {id:162,sentence:`A: "Did the pilot report the malfunction?" B: "He said the plane was airworthy" — it was not.`,maxim:"Quality",type:"Violating"},
+  {id:163,sentence:`A: "Is he a certified accountant?" B: "He claims to be" — his certificate is fake.`,maxim:"Quality",type:"Violating"},
+  {id:164,sentence:`A: "Was the research peer-reviewed?" B: "The journal is predatory — not legitimate."`,maxim:"Quality",type:"Violating"},
+  {id:165,sentence:`A: "Is the salary good?" B: "I survive. Technically." (understatement/irony)`,maxim:"Quality",type:"Flouting"},
+  {id:166,sentence:`A: "How was the hike?" B: "My legs resigned from my body." (hyperbole)`,maxim:"Quality",type:"Flouting"},
+  {id:167,sentence:`A: "Was the exam fair?" B: "Oh perfectly — only three people passed." (sarcasm)`,maxim:"Quality",type:"Flouting"},
+  {id:168,sentence:`A: "Is she easy to work with?" B: "She makes volcanoes seem calm." (hyperbole)`,maxim:"Quality",type:"Flouting"},
+  {id:169,sentence:`A: "Is the commute bad?" B: "I've aged significantly since leaving home." (hyperbole)`,maxim:"Quality",type:"Flouting"},
+  {id:170,sentence:`A: "Did he work hard?" B: "He moved at the pace of cold honey." (irony)`,maxim:"Quality",type:"Flouting"},
+  {id:171,sentence:`A: "Is the book easy?" B: "I needed footnotes for the footnotes." (hyperbole)`,maxim:"Quality",type:"Flouting"},
+  {id:172,sentence:`A: "Is he punctual?" B: "He was late to his own birth." (hyperbolic irony)`,maxim:"Quality",type:"Flouting"},
+  {id:173,sentence:`A: "Is this good wine?" B: "It's drinkable. Technically." (ironic understatement)`,maxim:"Quality",type:"Flouting"},
+  {id:174,sentence:`A: "Did you enjoy it?" B: "Oh absolutely, every agonizing second." (sarcasm)`,maxim:"Quality",type:"Flouting"},
+  {id:175,sentence:`A: "Is the hotel comfortable?" B: "I've had warmer campfires." (irony)`,maxim:"Quality",type:"Flouting"},
+  {id:176,sentence:`A: "Was the game exciting?" B: "120 minutes of not scoring." (irony for boring)`,maxim:"Quality",type:"Flouting"},
+  {id:177,sentence:`A: "Is the office organized?" B: "Chaos has a desk there." (metaphorical exaggeration)`,maxim:"Quality",type:"Flouting"},
+  {id:178,sentence:`A: "Is she frugal?" B: "She reused a teabag for a week." (hyperbole)`,maxim:"Quality",type:"Flouting"},
+  {id:179,sentence:`A: "Is this a good idea?" B: "It's certainly an idea." (damning with faint praise)`,maxim:"Quality",type:"Flouting"},
+  {id:180,sentence:`A: "Is the product handmade?" B: "It's machine-produced but marketed as artisanal."`,maxim:"Quality",type:"Violating"},
+  {id:181,sentence:`A: "Did he pay taxes?" B: "He claimed zero income" — running a cash business.`,maxim:"Quality",type:"Violating"},
+  {id:182,sentence:`A: "Is the food fresh?" B: "Caught this morning" — it was frozen last week.`,maxim:"Quality",type:"Violating"},
+  {id:183,sentence:`A: "Is the company debt-free?" B: "The CFO said so" — hidden offshore liabilities.`,maxim:"Quality",type:"Violating"},
+  {id:184,sentence:`A: "Is this medicine approved?" B: "He said it was" — without clinical trials.`,maxim:"Quality",type:"Violating"},
+  {id:185,sentence:`A: "Was the will authentic?" B: "It was forged after her death."`,maxim:"Quality",type:"Violating"},
+  {id:186,sentence:`A: "Is the building structurally sound?" B: "The engineer's report was forged."`,maxim:"Quality",type:"Violating"},
+  {id:187,sentence:`A: "Are the ingredients natural?" B: "The company claims so" — uses artificial dyes.`,maxim:"Quality",type:"Violating"},
+  {id:188,sentence:`A: "Did he pay?" B: "He produced a forged receipt."`,maxim:"Quality",type:"Violating"},
+  {id:189,sentence:`A: "Was the research ethical?" B: "The consent forms were falsified."`,maxim:"Quality",type:"Violating"},
+  {id:190,sentence:`A: "Is she detail-oriented?" B: "She corrects font sizes in internal memos." (slight hyperbole)`,maxim:"Quality",type:"Flouting"},
+  {id:191,sentence:`A: "Is the novel complex?" B: "I needed a flowchart to follow it." (hyperbole)`,maxim:"Quality",type:"Flouting"},
+  {id:192,sentence:`A: "Is he generous?" B: "He donated a penny and posted about it for a week." (irony)`,maxim:"Quality",type:"Flouting"},
+  {id:193,sentence:`A: "Was it a good year?" B: "History will judge it harshly." (understatement irony)`,maxim:"Quality",type:"Flouting"},
+  {id:194,sentence:`A: "Does he ask for help?" B: "He spent six hours lost rather than ask directions." (exaggeration)`,maxim:"Quality",type:"Flouting"},
+  {id:195,sentence:`A: "Did he work hard?" B: "He's always strategically resting." (irony)`,maxim:"Quality",type:"Flouting"},
+  {id:196,sentence:`A: "Did he explain it clearly?" B: "Mud has more clarity." (metaphorical irony)`,maxim:"Quality",type:"Flouting"},
+  {id:197,sentence:`A: "Is he persuasive?" B: "He once convinced a cat to come inside." (hyperbole)`,maxim:"Quality",type:"Flouting"},
+  {id:198,sentence:`A: "Is she modest?" B: "She once refused an award to avoid the spotlight."`,maxim:"Quality",type:"Flouting"},
+  {id:199,sentence:`A: "Was the plot of the novel complex?" B: "I needed a flowchart." (hyperbole)`,maxim:"Quality",type:"Flouting"},
+  {id:200,sentence:`A: "Is the café good?" B: "They make the best coffee in the observable universe." (hyperbole)`,maxim:"Quality",type:"Flouting"},
+  // RELEVANCE
+  {id:201,sentence:`A: "Are you coming to class?" B: "The buses are on strike today."`,maxim:"Relevance",type:"Flouting"},
+  {id:202,sentence:`A: "Did you study for the test?" B: "I really like the color of this pen."`,maxim:"Relevance",type:"Flouting"},
+  {id:203,sentence:`A: "Are you hungry?" B: "It's 1pm."`,maxim:"Relevance",type:"Flouting"},
+  {id:204,sentence:`A: "Will you marry me?" B: "The restaurant is very crowded tonight, isn't it?"`,maxim:"Relevance",type:"Flouting"},
+  {id:205,sentence:`A: "Did you cheat on the exam?" B: "The weather's been unpredictable lately."`,maxim:"Relevance",type:"Flouting"},
+  {id:206,sentence:`A: "Do you love him?" B: "He makes really good coffee."`,maxim:"Relevance",type:"Flouting"},
+  {id:207,sentence:`A: "Should I take the job?" B: "Have you tried the soup here?"`,maxim:"Relevance",type:"Flouting"},
+  {id:208,sentence:`A: "Is the report ready?" B: "How was your weekend?"`,maxim:"Relevance",type:"Flouting"},
+  {id:209,sentence:`A: "Are you angry at me?" B: "Nice shoes."`,maxim:"Relevance",type:"Flouting"},
+  {id:210,sentence:`A: "Did you break the vase?" B: "I love what you've done with the curtains."`,maxim:"Relevance",type:"Flouting"},
+  {id:211,sentence:`A: "What's your plan after graduation?" B: "I've been watching a lot of cooking videos lately."`,maxim:"Relevance",type:"Flouting"},
+  {id:212,sentence:`A: "Do you want to talk about last night?" B: "There's a great show on Netflix."`,maxim:"Relevance",type:"Flouting"},
+  {id:213,sentence:`A: "Did you take my phone?" B: "Your bag is really nice."`,maxim:"Relevance",type:"Flouting"},
+  {id:214,sentence:`A: "Should we break up?" B: "I bought new furniture."`,maxim:"Relevance",type:"Flouting"},
+  {id:215,sentence:`A: "Did you finish the assignment?" B: "Have you eaten yet?"`,maxim:"Relevance",type:"Flouting"},
+  {id:216,sentence:`A: "Is he cheating?" B: "He started going to the gym."`,maxim:"Relevance",type:"Flouting"},
+  {id:217,sentence:`A: "Will you help me move?" B: "I've been very busy lately."`,maxim:"Relevance",type:"Flouting"},
+  {id:218,sentence:`A: "Did you forget our anniversary?" B: "Traffic was terrible this morning."`,maxim:"Relevance",type:"Flouting"},
+  {id:219,sentence:`A: "Are you going to apologize?" B: "That bird outside is singing beautifully."`,maxim:"Relevance",type:"Flouting"},
+  {id:220,sentence:`A: "Did you lose my book?" B: "Books are important cultural artifacts."`,maxim:"Relevance",type:"Flouting"},
+  {id:221,sentence:`A: "Are you afraid of commitment?" B: "I bought a cactus once."`,maxim:"Relevance",type:"Flouting"},
+  {id:222,sentence:`A: "Did you tell them our secret?" B: "I love this song, let me turn it up."`,maxim:"Relevance",type:"Flouting"},
+  {id:223,sentence:`A: "Have you paid the rent?" B: "The landlord called."`,maxim:"Relevance",type:"Flouting"},
+  {id:224,sentence:`A: "Do you regret it?" B: "The sky's quite clear today."`,maxim:"Relevance",type:"Flouting"},
+  {id:225,sentence:`A: "Can you commit to this project?" B: "I just repotted my plants."`,maxim:"Relevance",type:"Flouting"},
+  {id:226,sentence:`A: "Why were you late?" B: "I had my coffee black today."`,maxim:"Relevance",type:"Flouting"},
+  {id:227,sentence:`A: "Do you have feelings for her?" B: "She has great taste in music."`,maxim:"Relevance",type:"Flouting"},
+  {id:228,sentence:`A: "Did you tell your parents?" B: "They're busy people."`,maxim:"Relevance",type:"Flouting"},
+  {id:229,sentence:`A: "Why didn't you call?" B: "My phone has a great camera."`,maxim:"Relevance",type:"Flouting"},
+  {id:230,sentence:`A: "Will the patient recover?" B: "He's young."`,maxim:"Relevance",type:"Flouting"},
+  {id:231,sentence:`A: "Are the rumors true?" B: "People love to talk."`,maxim:"Relevance",type:"Flouting"},
+  {id:232,sentence:`A: "Is she planning to leave?" B: "She asked HR about her contract."`,maxim:"Relevance",type:"Flouting"},
+  {id:233,sentence:`A: "Are you taking this seriously?" B: "I have a color-coded binder."`,maxim:"Relevance",type:"Flouting"},
+  {id:234,sentence:`A: "Do you miss him?" B: "I still have his hoodie."`,maxim:"Relevance",type:"Flouting"},
+  {id:235,sentence:`A: "Why did you leave early?" B: "I had things to think about."`,maxim:"Relevance",type:"Flouting"},
+  {id:236,sentence:`A: "Are you ready to settle down?" B: "I've started meal prepping."`,maxim:"Relevance",type:"Flouting"},
+  {id:237,sentence:`A: "Have you paid your student loans?" B: "Interest rates are wild."`,maxim:"Relevance",type:"Flouting"},
+  {id:238,sentence:`A: "Did you take the medication?" B: "The pharmacy closes at 8."`,maxim:"Relevance",type:"Flouting"},
+  {id:239,sentence:`A: "Is he violent?" B: "He threw a chair once."`,maxim:"Relevance",type:"Flouting"},
+  {id:240,sentence:`A: "Is she in love with him?" B: "She laughs differently when he's around."`,maxim:"Relevance",type:"Flouting"},
+  {id:241,sentence:`A: "Why did you quit?" B: "Life is too short."`,maxim:"Relevance",type:"Flouting"},
+  {id:242,sentence:`A: "Will you be there for me?" B: "I always pick up when you call."`,maxim:"Relevance",type:"Flouting"},
+  {id:243,sentence:`A: "Is the product safe?" B: "We've had no lawsuits yet."`,maxim:"Relevance",type:"Flouting"},
+  {id:244,sentence:`A: "Did you break up with her?" B: "I returned her sweater."`,maxim:"Relevance",type:"Flouting"},
+  {id:245,sentence:`A: "Is he depressed?" B: "He stopped going to the gym."`,maxim:"Relevance",type:"Flouting"},
+  {id:246,sentence:`A: "Do you want kids?" B: "I love sleeping in on weekends."`,maxim:"Relevance",type:"Flouting"},
+  {id:247,sentence:`A: "Is the bridge safe?" B: "I wouldn't drive a truck over it."`,maxim:"Relevance",type:"Flouting"},
+  {id:248,sentence:`A: "Is he financially stable?" B: "He drives a ten-year-old car."`,maxim:"Relevance",type:"Flouting"},
+  {id:249,sentence:`A: "Is the treatment working?" B: "He's putting on weight."`,maxim:"Relevance",type:"Flouting"},
+  {id:250,sentence:`A: "Is she still angry?" B: "She changed her profile picture."`,maxim:"Relevance",type:"Flouting"},
+  {id:251,sentence:`A: "Is she getting promoted?" B: "She's been cc'd on the executive emails."`,maxim:"Relevance",type:"Flouting"},
+  {id:252,sentence:`A: "Is it going to rain?" B: "I brought an umbrella."`,maxim:"Relevance",type:"Flouting"},
+  {id:253,sentence:`A: "Is she moving on?" B: "She deleted the photos."`,maxim:"Relevance",type:"Flouting"},
+  {id:254,sentence:`A: "Are you drinking again?" B: "I've been going out a lot."`,maxim:"Relevance",type:"Flouting"},
+  {id:255,sentence:`A: "Will she sign the contract?" B: "Her lawyer is reviewing it."`,maxim:"Relevance",type:"Flouting"},
+  {id:256,sentence:`A: "Is he addicted?" B: "He can't go a day without it."`,maxim:"Relevance",type:"Flouting"},
+  {id:257,sentence:`A: "Are they getting divorced?" B: "They haven't been seen together in months."`,maxim:"Relevance",type:"Flouting"},
+  {id:258,sentence:`A: "Is the project delayed?" B: "We missed the last two milestones."`,maxim:"Relevance",type:"Flouting"},
+  {id:259,sentence:`A: "Is he going to confess?" B: "He's been very quiet since the arrest."`,maxim:"Relevance",type:"Flouting"},
+  {id:260,sentence:`A: "Will we pass the audit?" B: "We've been shredding documents."`,maxim:"Relevance",type:"Flouting"},
+  {id:261,sentence:`A: "Is she handling it okay?" B: "She started journaling."`,maxim:"Relevance",type:"Flouting"},
+  {id:262,sentence:`A: "Are you okay with living alone?" B: "I named my houseplants."`,maxim:"Relevance",type:"Flouting"},
+  {id:263,sentence:`A: "Did the negotiation succeed?" B: "Both sides walked out separately."`,maxim:"Relevance",type:"Flouting"},
+  {id:264,sentence:`A: "Does he drink?" B: "He always volunteers to drive."`,maxim:"Relevance",type:"Flouting"},
+  {id:265,sentence:`A: "Will the startup survive?" B: "They've burned through two rounds of funding."`,maxim:"Relevance",type:"Flouting"},
+  {id:266,sentence:`A: "Is she interested in him?" B: "She dresses differently when he's around."`,maxim:"Relevance",type:"Flouting"},
+  {id:267,sentence:`A: "Is the situation under control?" B: "Three ministers resigned this morning."`,maxim:"Relevance",type:"Flouting"},
+  {id:268,sentence:`A: "Are you stressed?" B: "I've been organizing my sock drawer at 2am."`,maxim:"Relevance",type:"Flouting"},
+  {id:269,sentence:`A: "Is the hotel nice?" B: "They iron your newspaper."`,maxim:"Relevance",type:"Flouting"},
+  {id:270,sentence:`A: "Is he lying?" B: "He can't look me in the eye."`,maxim:"Relevance",type:"Flouting"},
+  {id:271,sentence:`A: "Are you over him?" B: "I cried at his wedding."`,maxim:"Relevance",type:"Flouting"},
+  {id:272,sentence:`A: "Did she find out?" B: "She stopped texting me."`,maxim:"Relevance",type:"Flouting"},
+  {id:273,sentence:`A: "Is he guilty?" B: "His lawyer refused to comment."`,maxim:"Relevance",type:"Flouting"},
+  {id:274,sentence:`A: "Is she trustworthy?" B: "She's never shared a secret told to her."`,maxim:"Relevance",type:"Flouting"},
+  {id:275,sentence:`A: "Is he going to ask her out?" B: "He memorized her coffee order."`,maxim:"Relevance",type:"Flouting"},
+  {id:276,sentence:`A: "Is she okay after the breakup?" B: "She adopted three cats."`,maxim:"Relevance",type:"Flouting"},
+  {id:277,sentence:`A: "Is the relationship serious?" B: "They have a shared Netflix account."`,maxim:"Relevance",type:"Flouting"},
+  {id:278,sentence:`A: "Is she ready for the exam?" B: "She slept through the alarm."`,maxim:"Relevance",type:"Flouting"},
+  {id:279,sentence:`A: "Is this a good investment?" B: "Warren Buffett passed on it."`,maxim:"Relevance",type:"Flouting"},
+  {id:280,sentence:`A: "Is he a good listener?" B: "He still remembers what I said three years ago."`,maxim:"Relevance",type:"Flouting"},
+  {id:281,sentence:`A: "Are things getting worse?" B: "We've run out of optimists."`,maxim:"Relevance",type:"Flouting"},
+  {id:282,sentence:`A: "Is she qualified for the role?" B: "She ran a department twice this size."`,maxim:"Relevance",type:"Flouting"},
+  {id:283,sentence:`A: "Will the deal close?" B: "He cancelled the lunch meeting."`,maxim:"Relevance",type:"Flouting"},
+  {id:284,sentence:`A: "Is he enjoying his job?" B: "The commute isn't that bad."`,maxim:"Relevance",type:"Flouting"},
+  {id:285,sentence:`A: "Are you nervous for the interview?" B: "I ironed three shirts this morning."`,maxim:"Relevance",type:"Flouting"},
+  {id:286,sentence:`A: "Is the neighborhood safe?" B: "I haven't had to use my alarm system."`,maxim:"Relevance",type:"Flouting"},
+  {id:287,sentence:`A: "Is she eating well?" B: "She seems lighter lately."`,maxim:"Relevance",type:"Flouting"},
+  {id:288,sentence:`A: "Is the suspect dangerous?" B: "He has a record."`,maxim:"Relevance",type:"Flouting"},
+  {id:289,sentence:`A: "Did he accept the apology?" B: "He shook hands."`,maxim:"Relevance",type:"Flouting"},
+  {id:290,sentence:`A: "Is he going to resign?" B: "He's been updating his LinkedIn."`,maxim:"Relevance",type:"Flouting"},
+  {id:291,sentence:`A: "Is the economy improving?" B: "People are still buying coffee."`,maxim:"Relevance",type:"Flouting"},
+  {id:292,sentence:`A: "Are you hiding something?" B: "I reorganized the kitchen."`,maxim:"Relevance",type:"Flouting"},
+  {id:293,sentence:`A: "Did she quit?" B: "Her desk is empty."`,maxim:"Relevance",type:"Flouting"},
+  {id:294,sentence:`A: "Will you tell the truth?" B: "Truth is complicated."`,maxim:"Relevance",type:"Flouting"},
+  {id:295,sentence:`A: "Is she okay?" B: "She's been crying a lot."`,maxim:"Relevance",type:"Flouting"},
+  {id:296,sentence:`A: "Is he going to make it?" B: "The doctors are working around the clock."`,maxim:"Relevance",type:"Flouting"},
+  {id:297,sentence:`A: "Did he accept?" B: "He went quiet for a long time."`,maxim:"Relevance",type:"Flouting"},
+  {id:298,sentence:`A: "Is she okay with the decision?" B: "Whatever you think is best."`,maxim:"Relevance",type:"Flouting"},
+  {id:299,sentence:`A: "Is he wealthy?" B: "He has four houses."`,maxim:"Relevance",type:"Flouting"},
+  {id:300,sentence:`A: "Are you okay?" B: "I reorganized my bookshelves last night."`,maxim:"Relevance",type:"Flouting"},
+  // MANNER
+  {id:301,sentence:`A: "What happened?" B: "So basically he went and then she came but before that the thing happened because earlier…"`,maxim:"Manner",type:"Flouting"},
+  {id:302,sentence:`A: "What's his job?" B: "He works in monetary exchange facilitation in a structured commercial environment."`,maxim:"Manner",type:"Flouting"},
+  {id:303,sentence:`A: "How do I get to the station?" B: "There's a road, then another, before that a turning after a roundabout — not the first one…"`,maxim:"Manner",type:"Flouting"},
+  {id:304,sentence:`A: "What's the answer?" B: "Under certain interpretative frameworks, a plausible response might possibly be…"`,maxim:"Manner",type:"Flouting"},
+  {id:305,sentence:`A: "Is she coming?" B: "She texted, then called, then her friend said maybe, but the other friend said probably not…"`,maxim:"Manner",type:"Flouting"},
+  {id:306,sentence:`A: "What did you do?" B: "I engaged in some unauthorised resource redistribution."`,maxim:"Manner",type:"Flouting"},
+  {id:307,sentence:`A: "Did she say yes?" B: "She produced a conditional, non-binding form of agreement, pending further discussion."`,maxim:"Manner",type:"Flouting"},
+  {id:308,sentence:`A: "Was it good?" B: "It was a multi-sensory experience that defies simple binary categorization."`,maxim:"Manner",type:"Flouting"},
+  {id:309,sentence:`A: "What's your verdict?" B: "After weighing elements, considering subjective and objective dimensions, accounting for multiple stances…"`,maxim:"Manner",type:"Flouting"},
+  {id:310,sentence:`A: "What do you want for dinner?" B: "Something warm, nourishing, not too complex, accessible, with protein, nothing I've had recently…"`,maxim:"Manner",type:"Flouting"},
+  {id:311,sentence:`A: "What's wrong?" B: "It's not one thing but a convergence of unresolved emotional states stemming from recurring relational patterns."`,maxim:"Manner",type:"Flouting"},
+  {id:312,sentence:`A: "How are you?" B: "Physiologically functioning, emotionally nuanced, and professionally in a state of transition."`,maxim:"Manner",type:"Flouting"},
+  {id:313,sentence:`A: "Are you busy?" B: "There are ongoing commitments of varying urgency on my schedule at present."`,maxim:"Manner",type:"Flouting"},
+  {id:314,sentence:`A: "What time is it?" B: "Well it depends — local time, solar time, or device time might all differ slightly…"`,maxim:"Manner",type:"Flouting"},
+  {id:315,sentence:`A: "What did the boss say?" B: "He made remarks, which may or may not have been directives, during the meeting after the other meeting."`,maxim:"Manner",type:"Flouting"},
+  {id:316,sentence:`A: "Is the food ready?" B: "It's in a state of thermal completion approaching readiness."`,maxim:"Manner",type:"Flouting"},
+  {id:317,sentence:`A: "What's his name?" B: "Something starting with a consonant, fairly common, similar to but not quite Michael."`,maxim:"Manner",type:"Flouting"},
+  {id:318,sentence:`A: "What's the plan?" B: "It involves steps, the first of which follows the preparation stage, which comes after planning…"`,maxim:"Manner",type:"Flouting"},
+  {id:319,sentence:`A: "Where did you go?" B: "To a place serving food of a particular cultural origin in a part of the city I always confuse with another."`,maxim:"Manner",type:"Flouting"},
+  {id:320,sentence:`A: "Why are you late?" B: "Due to a sequence of unforeseen circumstances that cumulatively resulted in temporal displacement."`,maxim:"Manner",type:"Flouting"},
+  {id:321,sentence:`A: "Do you like it?" B: "There are aspects provoking a response leaning toward the positive end of the affective spectrum."`,maxim:"Manner",type:"Flouting"},
+  {id:322,sentence:`A: "Who won?" B: "The side with more goals at the end of the period of play was declared the victor."`,maxim:"Manner",type:"Flouting"},
+  {id:323,sentence:`A: "Is the test hard?" B: "It presents challenges calibrated to assess competencies across multiple cognitive levels."`,maxim:"Manner",type:"Flouting"},
+  {id:324,sentence:`A: "Did you break it?" B: "The object experienced an involuntary structural failure during my interaction with it."`,maxim:"Manner",type:"Flouting"},
+  {id:325,sentence:`A: "What's the problem?" B: "It's difficult to isolate a singular issue from what is really a systemic cluster of interrelated challenges."`,maxim:"Manner",type:"Flouting"},
+  {id:326,sentence:`A: "How did the interview go?" B: "There was a panel and questions were asked and I responded and there were follow-ups and pauses and then…"`,maxim:"Manner",type:"Flouting"},
+  {id:327,sentence:`A: "What exactly is your job?" B: "I facilitate cross-functional alignment through strategic narrative engineering."`,maxim:"Manner",type:"Flouting"},
+  {id:328,sentence:`A: "How long will it take?" B: "The duration is a function of multiple interdependent variables whose resolution will determine elapsed time."`,maxim:"Manner",type:"Flouting"},
+  {id:329,sentence:`A: "Who called?" B: "Someone from your network made an attempt at voice-based communication."`,maxim:"Manner",type:"Flouting"},
+  {id:330,sentence:`A: "What happened to the cat?" B: "The feline companion underwent a biological transition from which it did not return."`,maxim:"Manner",type:"Flouting"},
+  {id:331,sentence:`A: "What's your answer?" B: "Given the parameters, my response would likely be in the affirmative, broadly speaking."`,maxim:"Manner",type:"Flouting"},
+  {id:332,sentence:`A: "What's the address?" B: "It's in the eastern part, near something, after you pass the other thing."`,maxim:"Manner",type:"Flouting"},
+  {id:333,sentence:`A: "Are you happy?" B: "I experience moments that could be categorized as such, interspersed with others of a less definitive nature."`,maxim:"Manner",type:"Flouting"},
+  {id:334,sentence:`A: "What did she want?" B: "Something related to a matter we'd partially discussed and agreed to revisit."`,maxim:"Manner",type:"Flouting"},
+  {id:335,sentence:`A: "Did you read it?" B: "I engaged with the text on some level."`,maxim:"Manner",type:"Flouting"},
+  {id:336,sentence:`A: "What do you need from me?" B: "Something in the domain of emotional support, possibly material, certainly temporal commitment."`,maxim:"Manner",type:"Flouting"},
+  {id:337,sentence:`A: "How do you make pasta?" B: "Acquire the grain-based product, expose it to boiling aqueous solution, apply heat until desired texture…"`,maxim:"Manner",type:"Flouting"},
+  {id:338,sentence:`A: "What's the doctor's verdict?" B: "The medical professional communicated observations and prognoses pending further examination."`,maxim:"Manner",type:"Flouting"},
+  {id:339,sentence:`A: "What did you buy?" B: "A consumer product in a category associated with personal wellbeing, at a price point I won't specify."`,maxim:"Manner",type:"Flouting"},
+  {id:340,sentence:`A: "Who is responsible?" B: "Accountability is distributed across a wide set of actors and systemic forces."`,maxim:"Manner",type:"Flouting"},
+  {id:341,sentence:`A: "Is it broken?" B: "It functions, but not in the manner originally intended or reliably expected."`,maxim:"Manner",type:"Flouting"},
+  {id:342,sentence:`A: "What's in the bag?" B: "Objects relevant to the anticipated demands of the upcoming temporal block."`,maxim:"Manner",type:"Flouting"},
+  {id:343,sentence:`A: "Did it work?" B: "Results are observable, though interpretation depends on one's original success criteria."`,maxim:"Manner",type:"Flouting"},
+  {id:344,sentence:`A: "Was it a mistake?" B: "In retrospect, the decision presents dimensions that might be re-evaluated."`,maxim:"Manner",type:"Flouting"},
+  {id:345,sentence:`A: "Did you lie?" B: "I presented a version of events that was selectively curated."`,maxim:"Manner",type:"Flouting"},
+  {id:346,sentence:`A: "Is she angry?" B: "Her current affect is characterized by heightened emotional intensity in the negative register."`,maxim:"Manner",type:"Flouting"},
+  {id:347,sentence:`A: "Is the meeting cancelled?" B: "The scheduled interaction has been re-evaluated in terms of its temporal viability."`,maxim:"Manner",type:"Flouting"},
+  {id:348,sentence:`A: "What did you agree to?" B: "A set of mutually acknowledged conditions, some explicit, others implicit."`,maxim:"Manner",type:"Flouting"},
+  {id:349,sentence:`A: "What happened to the money?" B: "Funds underwent a directional transition to an alternative financial destination."`,maxim:"Manner",type:"Flouting"},
+  {id:350,sentence:`A: "Is it safe?" B: "Safety metrics indicate a level of risk that is non-zero but manageable."`,maxim:"Manner",type:"Flouting"},
+  {id:351,sentence:`A: "What caused the delay?" B: "A convergence of logistical and operational factors, some anticipated, others less so."`,maxim:"Manner",type:"Flouting"},
+  {id:352,sentence:`A: "Are you okay?" B: "I am navigating my current experiential landscape with varying degrees of efficacy."`,maxim:"Manner",type:"Flouting"},
+  {id:353,sentence:`A: "What's the excuse?" B: "The rationale involves contextual factors individually minor but collectively significant."`,maxim:"Manner",type:"Flouting"},
+  {id:354,sentence:`A: "What did you have for breakfast?" B: "A nutritive intake of traditionally morning-appropriate food items."`,maxim:"Manner",type:"Flouting"},
+  {id:355,sentence:`A: "Is the presentation good?" B: "It has moments of clarity interspersed with sections that could benefit from structural refinement."`,maxim:"Manner",type:"Flouting"},
+  {id:356,sentence:`A: "Are you lost?" B: "My spatial coordinates are somewhat ambiguous relative to my intended destination."`,maxim:"Manner",type:"Flouting"},
+  {id:357,sentence:`A: "Was it a fight?" B: "There was an exchange of perspectives that escalated beyond civil discourse."`,maxim:"Manner",type:"Flouting"},
+  {id:358,sentence:`A: "Did you steal it?" B: "The item's ownership was unilaterally reassigned without formal transaction."`,maxim:"Manner",type:"Flouting"},
+  {id:359,sentence:`A: "Are you crying?" B: "My lacrimal glands are engaged in involuntary secretory activity."`,maxim:"Manner",type:"Flouting"},
+  {id:360,sentence:`A: "Is it raining?" B: "Precipitation of the aqueous variety is occurring at a moderate rate."`,maxim:"Manner",type:"Flouting"},
+  {id:361,sentence:`A: "Did you break up?" B: "The relational contract between us was mutually dissolved."`,maxim:"Manner",type:"Flouting"},
+  {id:362,sentence:`A: "What are you thinking?" B: "I'm processing a non-linear sequence of loosely associated cognitive units."`,maxim:"Manner",type:"Flouting"},
+  {id:363,sentence:`A: "Did he quit?" B: "His professional engagement with the organization was voluntarily terminated."`,maxim:"Manner",type:"Flouting"},
+  {id:364,sentence:`A: "Did she pass the test?" B: "Her performance met the threshold criteria established by the examining body."`,maxim:"Manner",type:"Flouting"},
+  {id:365,sentence:`A: "Is the class boring?" B: "The stimulation is insufficient to maintain peak cognitive engagement."`,maxim:"Manner",type:"Flouting"},
+  {id:366,sentence:`A: "Did she apologize?" B: "She communicated a statement acknowledging some degree of responsibility for the situation."`,maxim:"Manner",type:"Flouting"},
+  {id:367,sentence:`A: "Did he accept?" B: "His response indicated a disposition toward agreement, with reservations to be clarified."`,maxim:"Manner",type:"Flouting"},
+  {id:368,sentence:`A: "Did she notice?" B: "Her behavioral response suggested uptake of the relevant perceptual information."`,maxim:"Manner",type:"Flouting"},
+  {id:369,sentence:`A: "Is the film scary?" B: "It elicits psychophysiological responses consistent with mild to moderate fear arousal."`,maxim:"Manner",type:"Flouting"},
+  {id:370,sentence:`A: "Is she nervous?" B: "She's displaying subconscious behaviors indicative of elevated stress arousal."`,maxim:"Manner",type:"Flouting"},
+  {id:371,sentence:`A: "Is this art?" B: "It occupies a space in the cultural landscape inviting aesthetic interpretation across multiple frameworks."`,maxim:"Manner",type:"Flouting"},
+  {id:372,sentence:`A: "Was it fun?" B: "The experience generated affective states consistent with what individuals describe as enjoyment."`,maxim:"Manner",type:"Flouting"},
+  {id:373,sentence:`A: "Are you bored?" B: "Current environmental stimulation is insufficient to maintain optimal engagement levels."`,maxim:"Manner",type:"Flouting"},
+  {id:374,sentence:`A: "Are you in love?" B: "There's an individual whose presence consistently elevates my affective baseline."`,maxim:"Manner",type:"Flouting"},
+  {id:375,sentence:`A: "Why didn't you warn me?" B: "The informational transfer beneficial to you was delayed due to prioritization conflicts."`,maxim:"Manner",type:"Flouting"},
+  {id:376,sentence:`A: "Did he give up?" B: "His continued investment in the endeavor was discontinued."`,maxim:"Manner",type:"Flouting"},
+  {id:377,sentence:`A: "How did you hurt yourself?" B: "I encountered an unfavorable biomechanical event during recreational physical activity."`,maxim:"Manner",type:"Flouting"},
+  {id:378,sentence:`A: "Why are you smiling?" B: "Something within my experiential field activated a positive emotional response."`,maxim:"Manner",type:"Flouting"},
+  {id:379,sentence:`A: "Did he fire her?" B: "Her employment relationship with the organization was involuntarily terminated."`,maxim:"Manner",type:"Flouting"},
+  {id:380,sentence:`A: "Did you eat the last slice?" B: "The remaining portion was consumed by a party present at the time."`,maxim:"Manner",type:"Flouting"},
+  {id:381,sentence:`A: "What's she upset about?" B: "Her emotional state appears to be a product of unresolved interpersonal tension."`,maxim:"Manner",type:"Flouting"},
+  {id:382,sentence:`A: "Is he still alive?" B: "His vital signs continue to register within clinically measurable parameters."`,maxim:"Manner",type:"Flouting"},
+  {id:383,sentence:`A: "Why are you whispering?" B: "The acoustic profile of my speech is being modulated downward to avoid ambient detection."`,maxim:"Manner",type:"Flouting"},
+  {id:384,sentence:`A: "Is she sleeping?" B: "She's in a state of reduced consciousness with limited environmental responsiveness."`,maxim:"Manner",type:"Flouting"},
+  {id:385,sentence:`A: "What does he think?" B: "His internal cognitive states, as communicated through indirect verbal and non-verbal signals…"`,maxim:"Manner",type:"Flouting"},
+  {id:386,sentence:`A: "Is the job stressful?" B: "The role presents demands engaging one's adaptive coping mechanisms fairly consistently."`,maxim:"Manner",type:"Flouting"},
+  {id:387,sentence:`A: "What's his mood?" B: "His affective presentation today is somewhat less favorable than his baseline."`,maxim:"Manner",type:"Flouting"},
+  {id:388,sentence:`A: "Was it worth it?" B: "The outcome-to-investment ratio is still being assessed."`,maxim:"Manner",type:"Flouting"},
+  {id:389,sentence:`A: "Is it cold outside?" B: "The ambient temperature is below what one might consider thermally comfortable."`,maxim:"Manner",type:"Flouting"},
+  {id:390,sentence:`A: "Are you tired?" B: "My energy reserves are operating below their standard capacity."`,maxim:"Manner",type:"Flouting"},
+  {id:391,sentence:`A: "Where are my keys?" B: "The last known location data places them near a surface in the entry area."`,maxim:"Manner",type:"Flouting"},
+  {id:392,sentence:`A: "Is the book worth reading?" B: "Its literary merit suggests a non-trivial return on temporal investment."`,maxim:"Manner",type:"Flouting"},
+  {id:393,sentence:`A: "Why did you stop?" B: "Continuing no longer seemed to align with prevailing conditions at that juncture."`,maxim:"Manner",type:"Flouting"},
+  {id:394,sentence:`A: "Did you win?" B: "The contest concluded with a result favoring the side I was representing."`,maxim:"Manner",type:"Flouting"},
+  {id:395,sentence:`A: "Did you break the rule?" B: "I navigated the regulatory framework in a manner that was… creatively compliant."`,maxim:"Manner",type:"Flouting"},
+  {id:396,sentence:`A: "Are you leaving?" B: "My continued presence in this spatial context is under active reconsideration."`,maxim:"Manner",type:"Flouting"},
+  {id:397,sentence:`A: "What do you call that?" B: "The device for transferring liquid from one vessel to another via suction."`,maxim:"Manner",type:"Flouting"},
+  {id:398,sentence:`A: "Is she smart?" B: "Her cognitive outputs across multiple domains demonstrate consistent above-average performance."`,maxim:"Manner",type:"Flouting"},
+  {id:399,sentence:`A: "What's the relationship status?" B: "Their relational architecture has undergone significant structural modification."`,maxim:"Manner",type:"Flouting"},
+  {id:400,sentence:`A: "What do you want?" B: "Something at the intersection of what I need, what I deserve, and what's realistically available."`,maxim:"Manner",type:"Flouting"},
+  {id:401,sentence:`A: "Is it far?" B: "Distance is relative, but relative to the average, it's marginally above that."`,maxim:"Manner",type:"Flouting"},
+  {id:402,sentence:`A: "What did you eat?" B: "A composite of nutritive substances processed and presented in a traditional format."`,maxim:"Manner",type:"Flouting"},
+  {id:403,sentence:`A: "What's wrong with the car?" B: "There's a sound I can't describe exactly, happens with a specific action, and sometimes doesn't."`,maxim:"Manner",type:"Flouting"},
+  {id:404,sentence:`A: "Why did she leave?" B: "She underwent a period of reflection and realigned her trajectory accordingly."`,maxim:"Manner",type:"Flouting"},
+  {id:405,sentence:`A: "What did they decide?" B: "They arrived at a determination subject to revision upon further deliberation."`,maxim:"Manner",type:"Flouting"},
+  {id:406,sentence:`A: "Are you in a hurry?" B: "My temporal allocation for this interaction has certain limitations."`,maxim:"Manner",type:"Flouting"},
+  {id:407,sentence:`A: "Did you forget?" B: "The retrieval of that information from my memory system was… incomplete."`,maxim:"Manner",type:"Flouting"},
+  {id:408,sentence:`A: "Was the film good?" B: "I experienced affective responses across a spectrum during its runtime."`,maxim:"Manner",type:"Flouting"},
+  {id:409,sentence:`A: "Is she available?" B: "Her calendar presents some areas of potential scheduling flexibility."`,maxim:"Manner",type:"Flouting"},
+  {id:410,sentence:`A: "Did he cheat?" B: "His actions operated in a gray zone adjacent to the established regulatory perimeter."`,maxim:"Manner",type:"Flouting"},
+  {id:411,sentence:`A: "Why is she crying?" B: "Her lacrimal response appears triggered by an emotionally significant stimulus."`,maxim:"Manner",type:"Flouting"},
+  {id:412,sentence:`A: "What did the suspect say?" B: "He produced a verbal account that diverged somewhat from the established timeline."`,maxim:"Manner",type:"Flouting"},
+  {id:413,sentence:`A: "Did you enjoy it?" B: "My experiential engagement generated a non-negative affective outcome."`,maxim:"Manner",type:"Flouting"},
+  {id:414,sentence:`A: "Is he coming back?" B: "The indicators of his future spatial relocation toward this location remain ambiguous."`,maxim:"Manner",type:"Flouting"},
+  {id:415,sentence:`A: "Did she forgive him?" B: "Their subsequent interactions suggest a partial reduction in relational tension."`,maxim:"Manner",type:"Flouting"},
+  {id:416,sentence:`A: "Is the party over?" B: "The temporal window associated with the social event is approaching its concluding phase."`,maxim:"Manner",type:"Flouting"},
+  {id:417,sentence:`A: "What's his personality like?" B: "He presents a complex array of behavioral traits that resist easy categorization."`,maxim:"Manner",type:"Flouting"},
+  {id:418,sentence:`A: "Is he nervous?" B: "His behavioral profile exhibits indicators consistent with elevated autonomic arousal."`,maxim:"Manner",type:"Flouting"},
+  {id:419,sentence:`A: "Is she angry?" B: "Her communicative output has taken on a tonality divergent from her normative baseline."`,maxim:"Manner",type:"Flouting"},
+  {id:420,sentence:`A: "Is he trustworthy?" B: "His historical behavioral record presents a mixed reliability profile."`,maxim:"Manner",type:"Flouting"},
+  {id:421,sentence:`A: "Did she lie?" B: "Her account diverged from verifiable factual data in certain key respects."`,maxim:"Manner",type:"Flouting"},
+  {id:422,sentence:`A: "Was it romantic?" B: "The context generated conditions conducive to emotional intimacy between participants."`,maxim:"Manner",type:"Flouting"},
+  {id:423,sentence:`A: "Did you study?" B: "I engaged in preparatory activities oriented toward academic performance optimization."`,maxim:"Manner",type:"Flouting"},
+  {id:424,sentence:`A: "Is the situation resolved?" B: "The matter has reached a provisional state of reduced active tension."`,maxim:"Manner",type:"Flouting"},
+  {id:425,sentence:`A: "Did you clean up?" B: "The environmental conditions of the space have been improved relative to their prior state."`,maxim:"Manner",type:"Flouting"},
+  {id:426,sentence:`A: "Is he rich?" B: "His asset portfolio reflects financial accumulation significantly exceeding modal averages."`,maxim:"Manner",type:"Flouting"},
+  {id:427,sentence:`A: "Did she say sorry?" B: "Her verbal output contained elements proximate to an apology."`,maxim:"Manner",type:"Flouting"},
+  {id:428,sentence:`A: "Is it finished?" B: "The project has reached a state of functional completeness pending final review."`,maxim:"Manner",type:"Flouting"},
+  {id:429,sentence:`A: "What's your excuse?" B: "The causal chain leading to this outcome is multi-factorial in nature."`,maxim:"Manner",type:"Flouting"},
+  {id:430,sentence:`A: "Did you apologize?" B: "I produced a verbal output acknowledging some degree of relational disruption."`,maxim:"Manner",type:"Flouting"},
+  {id:431,sentence:`A: "What happened to him?" B: "He experienced a sequence of negative life events culminating in a significant status change."`,maxim:"Manner",type:"Flouting"},
+  {id:432,sentence:`A: "Is she happy?" B: "Her self-reported affective state trends toward the upper end of the hedonic spectrum."`,maxim:"Manner",type:"Flouting"},
+  {id:433,sentence:`A: "Why are you quiet?" B: "My verbal output is temporarily reduced due to ongoing internal cognitive processing."`,maxim:"Manner",type:"Flouting"},
+  {id:434,sentence:`A: "Did she say she loves you?" B: "She produced an utterance with strong positive affective valence directed toward me."`,maxim:"Manner",type:"Flouting"},
+  {id:435,sentence:`A: "Is the coffee good?" B: "It delivers a stimulant-based experiential response within acceptable palatability parameters."`,maxim:"Manner",type:"Flouting"},
+  {id:436,sentence:`A: "Did the plan work?" B: "Certain elements of the strategic framework achieved their intended functional outcomes."`,maxim:"Manner",type:"Flouting"},
+  {id:437,sentence:`A: "Did he confess?" B: "He produced a statement containing elements of self-incriminating disclosure."`,maxim:"Manner",type:"Flouting"},
+  {id:438,sentence:`A: "Is she sad?" B: "Her current affective presentation exhibits characteristics associated with negative emotional valence."`,maxim:"Manner",type:"Flouting"},
+  {id:439,sentence:`A: "Did you pass?" B: "My performance on the assessment reached a threshold consistent with successful completion."`,maxim:"Manner",type:"Flouting"},
+  {id:440,sentence:`A: "Was the trip good?" B: "The journey involved experiential inputs, some generating positive affective responses."`,maxim:"Manner",type:"Flouting"},
+  {id:441,sentence:`A: "Is she kind?" B: "Her interpersonal conduct evidences a consistent orientation toward prosocial behavior."`,maxim:"Manner",type:"Flouting"},
+  {id:442,sentence:`A: "Did the deal go through?" B: "The transactional agreement achieved finalization upon satisfaction of outstanding conditions."`,maxim:"Manner",type:"Flouting"},
+  {id:443,sentence:`A: "Did they argue?" B: "A verbal exchange of heightened affective intensity occurred between the parties."`,maxim:"Manner",type:"Flouting"},
+  {id:444,sentence:`A: "Is the water warm?" B: "The thermal properties are within a range conducive to comfortable immersion."`,maxim:"Manner",type:"Flouting"},
+  {id:445,sentence:`A: "Did he steal it?" B: "He came into possession of the item bypassing established ownership protocols."`,maxim:"Manner",type:"Flouting"},
+  {id:446,sentence:`A: "Is he excited?" B: "His behavioral output suggests an elevated arousal state with positive valence."`,maxim:"Manner",type:"Flouting"},
+  {id:447,sentence:`A: "Did she quit?" B: "She discontinued engagement with the professional role on a voluntary basis."`,maxim:"Manner",type:"Flouting"},
+  {id:448,sentence:`A: "Was the book interesting?" B: "The text engaged my cognitive and affective systems to a degree exceeding baseline."`,maxim:"Manner",type:"Flouting"},
+  {id:449,sentence:`A: "Did you sleep?" B: "I achieved a state of reduced consciousness for an undetermined portion of the night."`,maxim:"Manner",type:"Flouting"},
+  {id:450,sentence:`A: "Is she a good teacher?" B: "Her pedagogical practices generate measurable improvements in student knowledge acquisition."`,maxim:"Manner",type:"Flouting"},
+  {id:451,sentence:`A: "Did the patient survive?" B: "Vital functions were maintained through the critical period and remain present."`,maxim:"Manner",type:"Flouting"},
+  {id:452,sentence:`A: "Did they agree?" B: "The parties reached convergence of stated positions sufficient to allow continued interaction."`,maxim:"Manner",type:"Flouting"},
+  {id:453,sentence:`A: "What time did you get home?" B: "My arrival occurred within parameters of what might loosely be called evening."`,maxim:"Manner",type:"Flouting"},
+  {id:454,sentence:`A: "Is it worth watching?" B: "The content offers returns commensurate with viewer attention investment across its runtime."`,maxim:"Manner",type:"Flouting"},
+  {id:455,sentence:`A: "Did he promise?" B: "He produced a verbal commitment of uncertain enforceability."`,maxim:"Manner",type:"Flouting"},
+  {id:456,sentence:`A: "Is the car fixed?" B: "The vehicle's operational status has been restored to a functional threshold."`,maxim:"Manner",type:"Flouting"},
+  {id:457,sentence:`A: "Is she upset?" B: "Her current affective state is not within the positive hedonic range."`,maxim:"Manner",type:"Flouting"},
+  {id:458,sentence:`A: "Do you understand?" B: "My cognitive processing resulted in partial uptake of the intended meaning."`,maxim:"Manner",type:"Flouting"},
+  {id:459,sentence:`A: "Is she leaving?" B: "Her spatial trajectory and preparations suggest an impending departure."`,maxim:"Manner",type:"Flouting"},
+  {id:460,sentence:`A: "Did you enjoy the class?" B: "The session generated affective responses including but not limited to mild interest."`,maxim:"Manner",type:"Flouting"},
+  {id:461,sentence:`A: "Is it over?" B: "The activity has reached a state proximate to its natural termination point."`,maxim:"Manner",type:"Flouting"},
+  {id:462,sentence:`A: "Was the decision right?" B: "Evaluative judgments regarding optimality depend on the normative framework applied."`,maxim:"Manner",type:"Flouting"},
+  {id:463,sentence:`A: "Is she competent?" B: "Her domain-specific knowledge and skill application are within acceptable professional parameters."`,maxim:"Manner",type:"Flouting"},
+  {id:464,sentence:`A: "Is it dangerous?" B: "The risk profile associated with the activity is non-negligible under certain conditions."`,maxim:"Manner",type:"Flouting"},
+  {id:465,sentence:`A: "Did he cheat on the exam?" B: "His engagement with the assessment departed from sanctioned procedural norms."`,maxim:"Manner",type:"Flouting"},
+  {id:466,sentence:`A: "Is the team good?" B: "Their collective performance metrics suggest competency above the median for comparable groups."`,maxim:"Manner",type:"Flouting"},
+  {id:467,sentence:`A: "Are you happy with me?" B: "My overall relational satisfaction index is within a range I'd characterize as net positive."`,maxim:"Manner",type:"Flouting"},
+  {id:468,sentence:`A: "Is he in pain?" B: "He's experiencing sensory feedback signals outside the range of neutral somatic experience."`,maxim:"Manner",type:"Flouting"},
+  {id:469,sentence:`A: "Is she reliable?" B: "Her track record of honoring commitments suggests a favorable reliability profile."`,maxim:"Manner",type:"Flouting"},
+  {id:470,sentence:`A: "Did he win the argument?" B: "The rhetorical exchange concluded with distributed persuasive success across both parties."`,maxim:"Manner",type:"Flouting"},
+  {id:471,sentence:`A: "What did he decide?" B: "Following deliberation, he oriented his decision-making vector toward a specific outcome."`,maxim:"Manner",type:"Flouting"},
+  {id:472,sentence:`A: "Is the plan good?" B: "The strategic framework possesses elements of promise and risk resisting simple evaluative judgment."`,maxim:"Manner",type:"Flouting"},
+  {id:473,sentence:`A: "Is it too late?" B: "The temporal proximity to the deadline presents challenges to successful completion."`,maxim:"Manner",type:"Flouting"},
+  {id:474,sentence:`A: "What do you do for fun?" B: "I engage in leisure activities involving creative and sensory stimulation in domestic and social contexts."`,maxim:"Manner",type:"Flouting"},
+  {id:475,sentence:`A: "What did he do wrong?" B: "His actions generated outcomes misaligned with normative expectations."`,maxim:"Manner",type:"Flouting"},
+  {id:476,sentence:`A: "What's your opinion?" B: "My perspective, insofar as it can be articulated within current contextual constraints, leans toward…"`,maxim:"Manner",type:"Flouting"},
+  {id:477,sentence:`A: "Is the relationship working?" B: "There are productive elements and others presenting room for development."`,maxim:"Manner",type:"Flouting"},
+  {id:478,sentence:`A: "What's going on between them?" B: "Their interaction patterns suggest a degree of relational complexity exceeding casual acquaintance."`,maxim:"Manner",type:"Flouting"},
+  {id:479,sentence:`A: "Was the food good?" B: "The culinary product achieved palatability consistent with positive gustatory experience."`,maxim:"Manner",type:"Flouting"},
+  {id:480,sentence:`A: "Is he angry?" B: "His current emotional regulation profile deviates significantly from his normative baseline."`,maxim:"Manner",type:"Flouting"},
+  {id:481,sentence:`A: "What happened at the game?" B: "A series of athletic interactions occurred resulting in a numerical outcome favoring one party."`,maxim:"Manner",type:"Flouting"},
+  {id:482,sentence:`A: "Is she okay?" B: "Her observable behavioral and affective indicators do not suggest acute distress."`,maxim:"Manner",type:"Flouting"},
+  {id:483,sentence:`A: "Did he keep his promise?" B: "His subsequent behavioral outputs were broadly consistent with prior verbal commitments."`,maxim:"Manner",type:"Flouting"},
+  {id:484,sentence:`A: "What's his issue?" B: "He exhibits maladaptive interpersonal responses rooted in unresolved experiential history."`,maxim:"Manner",type:"Flouting"},
+  {id:485,sentence:`A: "Is the party good?" B: "Participants are engaged in activities consistent with social enjoyment."`,maxim:"Manner",type:"Flouting"},
+  {id:486,sentence:`A: "Is he honest?" B: "His communicative outputs generally maintain coherence with verifiable external reality."`,maxim:"Manner",type:"Flouting"},
+  {id:487,sentence:`A: "Are you nervous about the exam?" B: "Her observable pre-assessment behavior suggests heightened anticipatory arousal."`,maxim:"Manner",type:"Flouting"},
+  {id:488,sentence:`A: "What happened in the meeting?" B: "A series of communicative exchanges of varying relevance and outcome occurred."`,maxim:"Manner",type:"Flouting"},
+  {id:489,sentence:`A: "Did she cheat?" B: "Her actions deviated from the established procedural norms in ways that benefited her outcome."`,maxim:"Manner",type:"Flouting"},
+  {id:490,sentence:`A: "Is the news good or bad?" B: "The informational content carries implications across both positive and negative evaluative dimensions."`,maxim:"Manner",type:"Flouting"},
+  {id:491,sentence:`A: "Did the surgery go well?" B: "The procedure was completed with outcomes within the range anticipated by the clinical team."`,maxim:"Manner",type:"Flouting"},
+  {id:492,sentence:`A: "Did they break up?" B: "The relational architecture between them has undergone significant structural modification."`,maxim:"Manner",type:"Flouting"},
+  {id:493,sentence:`A: "Is he a good boss?" B: "His managerial approach generates outcomes that cluster near the positive end of the organizational effectiveness spectrum."`,maxim:"Manner",type:"Flouting"},
+  {id:494,sentence:`A: "Is the project on time?" B: "Progress has occurred, though its pace relative to the original timeline presents certain challenges."`,maxim:"Manner",type:"Flouting"},
+  {id:495,sentence:`A: "Does she like him?" B: "Her affect regulation in his presence differs markedly from her baseline social interaction profile."`,maxim:"Manner",type:"Flouting"},
+  {id:496,sentence:`A: "Was the test hard?" B: "The assessment presented cognitive demands calibrated beyond my current preparation level."`,maxim:"Manner",type:"Flouting"},
+  {id:497,sentence:`A: "Did he win?" B: "The evaluative outcome of the competitive interaction was assigned to his category."`,maxim:"Manner",type:"Flouting"},
+  {id:498,sentence:`A: "Is she tired?" B: "Her physical and cognitive performance indicators suggest diminished energy reserves."`,maxim:"Manner",type:"Flouting"},
+  {id:499,sentence:`A: "What did the teacher say?" B: "She communicated evaluative judgments regarding our collective and individual academic outputs."`,maxim:"Manner",type:"Flouting"},
+  {id:500,sentence:`A: "Are you okay with this?" B: "My dispositional orientation toward the proposed course of action is one of provisional non-objection."`,maxim:"Manner",type:"Flouting"},
+];
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let pool = shuffle([...ALL_Q]);
+let idx = 0, score = 0, total = 0;
+let chosenMaxim = null, chosenType = null;
+let submitted = false;
+let currentFilter = "All";
+let infoOpen = false;
+let currentQ = null, currentMeta = null;
+
+function shuffle(a){
+  const b=[...a];
+  for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}
+  return b;
+}
+
+function setFilter(f){
+  currentFilter = f;
+  document.querySelectorAll('.pill').forEach(p=>{
+    p.classList.toggle('active', p.textContent.trim().replace(/[^\w]/g,'').includes(f.replace(/[^\w]/g,'')));
+  });
+  pool = f==="All" ? shuffle([...ALL_Q]) : shuffle(ALL_Q.filter(q=>q.maxim===f));
+  idx=0; score=0; total=0; chosenMaxim=null; chosenType=null; submitted=false;
+  document.getElementById('done-screen').classList.remove('show');
+  document.getElementById('card').style.display='flex';
+  renderQ();
+}
+
+function renderQ(){
+  if(idx>=pool.length){ showDone(); return; }
+  const q = pool[idx];
+  const meta = MAXIM_META[q.maxim];
+  currentQ = q;
+  currentMeta = meta;
+
+  // Update info
+  document.getElementById('progfill').style.width = (idx/pool.length*100)+'%';
+  document.getElementById('counter').innerHTML = `${idx+1}/${pool.length} · <span>${score}</span>pt`;
+  document.getElementById('sentence').textContent = q.sentence;
+
+  // Badge — hide answer until submitted
+  const badge = document.getElementById('maxim-badge');
+  badge.textContent = '? Identify the Maxim';
+  badge.style.color = '#555';
+  badge.style.borderColor = '#333';
+
+  // Info panel — hide specific maxim until submitted
+  document.getElementById('info-maxim-title').style.color = '#555';
+  document.getElementById('info-maxim-title').textContent = '? Maxim hidden until you answer';
+  document.getElementById('info-rule').innerHTML = '<b>Tip:</b> Identify whether the speaker gives too much/too little info (Quantity), says something false/ironic (Quality), is off-topic (Relevance), or is unclear/roundabout (Manner).';
+  document.getElementById('info-flouting').innerHTML = '<b>Flouting</b> = openly breaking a maxim so the listener can infer meaning.';
+  document.getElementById('info-violating').innerHTML = '<b>Violating</b> = covertly breaking a maxim to deceive, with no cooperative intent.';
+  if(infoOpen) toggleInfo();
+
+  // Reset buttons
+  document.querySelectorAll('#maxim-grid .opt-btn').forEach(b=>{
+    b.className='opt-btn'; b.disabled=false;
+    b.textContent = b.textContent.replace(/ [✓✗]$/,'');
+  });
+  document.querySelectorAll('#type-grid .opt-btn').forEach(b=>{
+    b.className='opt-btn'; b.disabled=false;
+    b.textContent = b.textContent.replace(/ [✓✗]$/,'');
+  });
+
+  chosenMaxim=null; chosenType=null; submitted=false;
+  document.getElementById('submit-btn').className='';
+  document.getElementById('submit-btn').textContent='Check Answer →';
+  document.getElementById('submit-btn').style.display='block';
+  document.getElementById('next-btn').style.display='none';
+  document.getElementById('result-box').style.display='none';
+  document.getElementById('explain-btn').style.display='none';
+  document.getElementById('explanation-box').style.display='none';
+  document.getElementById('ai-text').textContent='';
+}
+
+function pickMaxim(m){
+  if(submitted) return;
+  chosenMaxim = m;
+  document.querySelectorAll('#maxim-grid .opt-btn').forEach(b=>{
+    const bm = b.textContent.replace(/[^a-zA-Z]/g,'').trim();
+    b.className = 'opt-btn' + (bm===m?' selected':'');
+  });
+  checkReady();
+}
+
+function pickType(t){
+  if(submitted) return;
+  chosenType = t;
+  document.querySelectorAll('#type-grid .opt-btn').forEach(b=>{
+    b.className = 'opt-btn' + (b.textContent.includes(t)?' selected':'');
+  });
+  checkReady();
+}
+
+function checkReady(){
+  const btn = document.getElementById('submit-btn');
+  if(chosenMaxim && chosenType){
+    btn.className='ready';
+  } else {
+    btn.className='';
+  }
+}
+
+function submitAnswer(){
+  if(!chosenMaxim || !chosenType || submitted) return;
+  submitted = true;
+  const q = currentQ;
+  const meta = currentMeta;
+  const mOk = chosenMaxim===q.maxim;
+  const tOk = chosenType===q.type;
+  const both = mOk&&tOk;
+  total++;
+  if(both) score++;
+
+  // Color maxim buttons
+  document.querySelectorAll('#maxim-grid .opt-btn').forEach(b=>{
+    b.disabled=true;
+    const bm = b.textContent.replace(/[📏✅🎯🗣️ ]/g,'').trim();
+    if(bm===q.maxim){ b.className='opt-btn correct'; b.textContent+=' ✓'; }
+    else if(bm===chosenMaxim && !mOk){ b.className='opt-btn wrong'; b.textContent+=' ✗'; }
+  });
+  // Color type buttons
+  document.querySelectorAll('#type-grid .opt-btn').forEach(b=>{
+    b.disabled=true;
+    const bt = b.textContent.replace(/[👁️🚫 ]/g,'').trim();
+    if(bt===q.type){ b.className='opt-btn correct'; b.textContent+=' ✓'; }
+    else if(bt===chosenType && !tOk){ b.className='opt-btn wrong'; b.textContent+=' ✗'; }
+  });
+
+  // Result box
+  const rb = document.getElementById('result-box');
+  rb.style.display='block';
+  rb.style.borderColor = both?'#6bcb77': (mOk||tOk)?'#f5a623':'#e94560';
+  const rt = document.getElementById('result-title');
+  rt.style.color = both?'#6bcb77':(mOk||tOk)?'#f5a623':'#e94560';
+  rt.textContent = both ? '✅ Perfect!'
+    : mOk&&!tOk ? `⚡ Right maxim, wrong type — it's ${q.type}`
+    : !mOk&&tOk ? `⚡ Right type (${q.type}), wrong maxim — it's Maxim of ${q.maxim}`
+    : `❌ Answer: ${q.type} — Maxim of ${q.maxim}`;
+
+  document.getElementById('submit-btn').style.display='none';
+  document.getElementById('counter').innerHTML = `${idx+1}/${pool.length} · <span>${score}</span>pt`;
+
+  // Reveal correct maxim in badge now that answer is submitted
+  const revealBadge = document.getElementById('maxim-badge');
+  revealBadge.textContent = meta.emoji+' Maxim of '+q.maxim;
+  revealBadge.style.color = meta.color;
+  revealBadge.style.borderColor = meta.color+'44';
+
+  // Reveal info panel content
+  document.getElementById('info-maxim-title').style.color = meta.color;
+  document.getElementById('info-maxim-title').textContent = meta.emoji+' Maxim of '+q.maxim;
+  document.getElementById('info-rule').innerHTML = '<b>Rule:</b> '+meta.rule;
+  document.getElementById('info-flouting').innerHTML = '<b>Flouting:</b> '+meta.flouting;
+  document.getElementById('info-violating').innerHTML = '<b>Violating:</b> '+meta.violating;
+
+  // Store explanation for later, show button
+  document.getElementById('ai-text').textContent = getExplanation(q);
+  document.getElementById('explain-btn').style.display='block';
+  document.getElementById('next-btn').style.display='block';
+}
+
+function showExplanation(){
+  document.getElementById('explanation-box').style.display='block';
+  document.getElementById('explain-btn').style.display='none';
+}
+
+function getExplanation(q){
+  const T={
+    Quantity_Flouting:[
+      "The Maxim of Quantity requires speakers to be as informative as the situation demands — no more, no less. Here, B gives a noticeably brief or indirect response rather than answering directly, providing less information than A requested. This is flouting rather than violating because the understatement is visible and cooperative — B trusts A to infer the fuller meaning from the context clue provided. Violating would involve deliberate deception with no intent for the listener to discover the truth.",
+      "Grice's Maxim of Quantity asks speakers to be precisely as informative as needed. B's response falls short of what A asked for, offering an indirect hint rather than a direct answer. Crucially, this is flouting: B knowingly gives less than required, but does so openly, expecting A to read between the lines and draw the correct inference. Had B intended to deceive A with no cooperative purpose, it would be a violation instead.",
+      "Under the Maxim of Quantity, a cooperative speaker gives just enough information to satisfy the conversational purpose. B's response here is conspicuously under-informative — the answer is implied but not stated. This visible withholding is the hallmark of flouting: the deviation is deliberate and transparent, inviting an implicature. In a violation, the speaker would hide information covertly, with no expectation the listener would detect it.",
+      "The Maxim of Quantity is flouted here because B provides less information than A's question strictly requires, relying on A's ability to draw an inference from the partial response. The key feature of flouting is that it is overt — the listener is meant to notice the gap and fill it in. This distinguishes it sharply from violation, where information is withheld deceptively to prevent the listener from knowing the truth.",
+      "Grice's Quantity maxim demands informative, appropriately complete responses. B's reply is deliberately sparse, offering just enough to gesture toward an answer without actually giving one. This is a classic case of flouting: the under-informativeness is visible and triggers a conversational implicature — A is expected to infer the real situation from the clue. Violating the maxim would require B to be evasive with the genuine intention of keeping A in the dark.",
+      "The Maxim of Quantity is at stake here. B's response is technically relevant but falls far short of what A asked for, leaving A to complete the picture through inference. This is flouting because B's brevity is deliberate and transparent — the implicature is the point. In flouting, the listener is expected to notice the deviation and infer meaning; in violating, the speaker actively tries to prevent that inference.",
+      "B's response visibly under-satisfies A's request for information, which is the core of flouting the Maxim of Quantity. Rather than answering directly, B offers an indirect clue, trusting A to read between the lines. This cooperative, visible deviation separates flouting from violating — in a violation, the speaker conceals information with genuine deceptive intent, giving A no basis for correct inference.",
+      "Here, the Maxim of Quantity — say as much as is needed — is flouted by B's notably compressed reply. B provides a breadcrumb rather than a full answer, deliberately saying less than the maxim requires. The implicature is clear: A is meant to infer what B left unsaid. Flouting relies on the listener detecting the deviation; violating involves covert deception where the listener is not meant to realise anything has been withheld."
+    ],
+    Quantity_Violating:[
+      "The Maxim of Quantity requires speakers to provide as much relevant information as the situation demands. Here, B deliberately withholds critical information — not to trigger an inference, but to prevent A from knowing the truth. This is a violation rather than flouting because the deception is covert: B has no cooperative intent and actively hopes A will not detect the gap. Flouting, by contrast, is an open deviation that invites the listener to infer meaning; here, there is no such invitation.",
+      "Grice's Maxim of Quantity is violated when a speaker withholds information with the intent to deceive. B's response is vague or incomplete not because they expect A to infer the rest, but because they want A to remain uninformed. This covert deception distinguishes violation from flouting — a speaker who flouts does so visibly, trusting the listener to read between the lines, while a violator conceals the gap itself.",
+      "This exchange illustrates a violation of the Maxim of Quantity. B knowingly provides far less information than A needs, and crucially does so with no cooperative intent — the omission is meant to deceive, not to trigger an inference. Flouting involves a visible, deliberate breach that signals meaning; violation involves a hidden breach that leaves the listener falsely satisfied they have received adequate information.",
+      "The Maxim of Quantity demands complete, situation-appropriate information. B's response fails that standard deceptively: the vague or incomplete reply is designed to prevent A from discovering the truth, not to communicate it indirectly. This makes it a violation. The defining difference from flouting is intent: a flouter wants the listener to notice and infer; a violator wants the listener not to notice at all.",
+      "Here, the Maxim of Quantity is violated because B withholds information to serve a deceptive purpose. The response gives A just enough to seem cooperative while concealing what A most needs to know. Unlike flouting — where the under-informative response is overt and invites inference — this violation is covert, designed to leave A in the dark without realising it.",
+      "B's response violates the Maxim of Quantity by deliberately omitting crucial information in a way designed to mislead. There is no conversational implicature being triggered — B does not want A to infer anything further. This is the essential distinction: flouting is a transparent deviation that prompts inference; violating is a hidden one that aims to deceive.",
+      "Violating the Maxim of Quantity means providing insufficient information with deceptive intent, which is exactly what occurs here. B's response appears to answer A's question on the surface while concealing what A actually needs to know. This differs fundamentally from flouting, in which the speaker deliberately breaks the maxim visibly, trusting the listener to detect the gap and infer the real message — an option B has specifically foreclosed.",
+      "The Maxim of Quantity is violated in this exchange because B's incomplete response is driven by a desire to deceive rather than to communicate. The key indicator is intent: B wants A to believe they have received adequate information when they have not. Flouting, by contrast, is always cooperative — the speaker breaks the maxim openly so the listener can generate a correct implicature. No such cooperation exists here."
+    ],
+    Quality_Flouting:[
+      "The Maxim of Quality requires speakers to say only what they believe to be true and have evidence for. Here, B makes a statement that is obviously, transparently false — whether through sarcasm, irony, or hyperbole. This is flouting rather than violating because the falsehood is detectable: B relies on A to recognise the untruth and work back to the real meaning. Violating the Maxim of Quality means saying something false with genuine deceptive intent, where the listener is not expected to detect the lie.",
+      "Grice's Maxim of Quality asks speakers to be truthful and well-evidenced. B's response here is clearly untrue on its face — the exaggeration, irony, or sarcasm is so obvious that A is expected to see through it immediately. This makes it flouting: the visible departure from truth is itself the communicative act, and A infers the genuine meaning from the contrast. A violation, by contrast, would involve a sincere untruth designed to deceive.",
+      "The Maxim of Quality is flouted here because B says something patently false — an exaggeration, a sarcastic remark, or an ironic observation — with the expectation that A will recognise it as such. The apparent falsehood is the vehicle for the real message. This is the defining feature of flouting Quality: the listener is meant to detect the breach and recover the intended meaning. Violating Quality means genuinely lying, where no such detection is invited.",
+      "B's response involves a statement that cannot be literally true, and is not meant to be taken that way. The Maxim of Quality — say only what you believe — is flouted here through the deliberate use of an obvious falsehood to convey a real meaning. Sarcasm, hyperbole, and irony all work this way: the visible departure from truth triggers the implicature. This differs sharply from a violation, in which the speaker intends the listener to believe the false statement.",
+      "Here, the Maxim of Quality is flouted through irony or hyperbole — B says something patently untrue, but the untruth is so obvious that A is expected to see through it and infer the real meaning. Flouting Quality depends on the listener detecting the falsehood; it is a cooperative act. Violating Quality, by contrast, involves sincere deception: the speaker wants the listener to accept the false statement as true.",
+      "The Maxim of Quality — be truthful — is deliberately flouted here. B's statement is transparently false or exaggerated, inviting A to recognise the fiction and infer the real communicative intent. This is the mechanism of sarcasm and hyperbole: the obvious breach of truthfulness is the signal. It differs crucially from violation, which involves a genuine attempt to deceive — something entirely absent when both parties tacitly understand the statement is not to be taken literally.",
+      "B's reply flouts the Maxim of Quality by asserting something clearly untrue, whether through sarcasm, irony, or outrageous exaggeration. The key is that the falsehood is visible: A is fully expected to recognise it and draw the correct implication. Flouting Quality is a cooperative strategy — the speaker banks on the listener seeing past the surface falsehood. Violating Quality, by contrast, is deceptive: the speaker sincerely wants the listener to believe something false.",
+      "The Maxim of Quality asks speakers to avoid saying what they believe to be false. B flouts it here by making an obviously untrue statement — the very transparency of the falsehood is what carries the meaning. Whether ironic, sarcastic, or hyperbolic, the untruth is designed to be detected. This makes it flouting, not violating: in a violation, the speaker intends the listener to accept the false statement at face value, with no awareness they are being deceived."
+    ],
+    Quality_Violating:[
+      "The Maxim of Quality requires speakers to say only what they believe to be true and have adequate evidence for. Here, however, the speaker makes a false statement with genuine deceptive intent — not to trigger an inference through visible untruth, but to make the listener believe something false. This is a violation because the deception is sincere and covert: the speaker does not want the listener to detect the falsehood. Flouting, by contrast, involves a transparent untruth the listener is expected to see through.",
+      "Grice's Maxim of Quality is violated when a speaker says something false intending the listener to believe it. In this exchange, the speaker presents false information — fabricated, forged, or knowingly untrue — without any signal that it should not be taken at face value. This is categorically different from flouting, which uses obvious falsehood as a communicative device. Here, deception is the goal, not meaning-making.",
+      "The Maxim of Quality is violated here because the speaker sincerely asserts something they know to be false, intending to deceive the listener. There is no irony, no hyperbole, no signal that the statement is anything other than a genuine truth claim. This is the essence of violating Quality: the listener is expected to accept the false statement, unlike in flouting, where the visible falsehood prompts inference rather than belief.",
+      "This exchange involves a clear violation of the Maxim of Quality: the speaker presents false information as if it were true, with the deliberate aim of deceiving the listener. The absence of any overt signal — no exaggeration, no irony, no visible untruth — marks this as violation rather than flouting. A flouter lets the listener see the breach; a violator conceals it entirely, which is precisely what happens here.",
+      "The Maxim of Quality — say only what you believe to be true — is violated when a speaker lies with sincere deceptive intent. That is what occurs here: false information is presented as genuine fact, with no indication that the listener should interpret it otherwise. This contrasts sharply with flouting, where the speaker uses an obvious falsehood to communicate a real meaning. The violator here wants the listener to believe the lie.",
+      "Here, the Maxim of Quality is violated through outright deception. The speaker knowingly states something false and intends for the listener to accept it as true — there is no winking irony, no detectable exaggeration. This places the exchange firmly in violation rather than flouting, where the falsehood would be transparent and communicative. Violations of Quality — lying, fabricating, forging — undermine the foundational trust that makes communication possible.",
+      "B's statement is false and is intended to be believed as true — this is a straightforward violation of the Maxim of Quality. The speaker does not signal the untruth through irony or exaggeration; instead, they present a fabrication as fact. This is what distinguishes Quality violations from flouting: in flouting, the listener is expected to detect the falsehood and infer the real meaning, whereas in violation, the goal is precisely that the listener does not detect it.",
+      "The Maxim of Quality is violated here because the speaker makes a false assertion with the genuine intent to deceive. Unlike flouting — which uses visible, detectable falsehoods to generate implicature — this violation involves a sincere lie: the speaker presents what they know to be untrue as if it were fact, counting on the listener not to question it. The absence of any signalling irony or hyperbole is the key indicator that this is violation, not flouting."
+    ],
+    Relevance_Flouting:[
+      "The Maxim of Relevance requires speakers to make contributions that are pertinent to the current topic. Here, B's response seems entirely off-topic at first glance — but A can, with a little inferential work, recover the connection B is drawing. This is flouting: the apparent irrelevance is deliberate and cooperative, inviting A to find the implied link. Violating Relevance would mean introducing genuinely unrelated information to confuse or misdirect, with no communicative payoff.",
+      "Grice's Maxim of Relevance asks that each contribution be related to the conversation at hand. B's reply here does not answer A's question directly, yet it is not truly irrelevant — the connection is there to be found. By flouting the maxim, B trusts A to bridge the gap between the surface non-answer and the intended meaning. Violation of Relevance would involve deliberately misleading information with no real connection, used to derail or confuse.",
+      "At first, B's response appears to have nothing to do with A's question. However, the Maxim of Relevance is being flouted here, not violated: B is deliberately giving an indirect answer, expecting A to infer the intended message from the apparent non-sequitur. The cooperative nature of the exchange is preserved because the link between B's response and A's question can be discovered. A violation would involve genuinely unrelated information designed to mislead.",
+      "The Maxim of Relevance is flouted in this exchange because B's reply seems beside the point — yet the implication is there for A to find. Flouting Relevance is a way of saying something without saying it directly: the apparent topic-shift signals that B does not want to give a direct answer, and A can infer the real message from the indirect one. Violating Relevance, by contrast, would mean using genuinely off-topic content with the intent to confuse or deceive.",
+      "B's response does not directly address A's question, which looks like a breach of the Maxim of Relevance. However, this is flouting: B's indirect reply is cooperative and meaningful — A is expected to trace the connection and understand what B is really saying. The departure from strict relevance is the message. Violation of Relevance would involve introducing truly unrelated content with a deceptive purpose, preventing A from making any correct inference.",
+      "Here, the Maxim of Relevance — be pertinent — appears broken by B's response, which seems to address a different subject. But this is flouting rather than violation: the apparent irrelevance is a deliberate communicative device. B relies on A to recognise that a connection exists and to draw the appropriate implicature. A violator would use irrelevant information to genuinely mislead, rather than to communicate indirectly.",
+      "B flouts the Maxim of Relevance by responding with something that seems unrelated to A's question. The key is that the connection, though indirect, is there to be inferred — B is not trying to deceive, but to communicate obliquely. Flouting Relevance is a cooperative strategy: the speaker trusts the listener to find the hidden link. Violating Relevance would mean introducing truly off-topic information to confuse or derail the conversation deliberately.",
+      "The Maxim of Relevance requires that speakers stay on topic. B's reply here seems to ignore A's question — but only on the surface. This is flouting: B's apparent non-answer contains a hidden relevance that A is expected to detect and interpret. The implicature is generated precisely by the seeming irrelevance. This stands in contrast to a violation, in which the irrelevance would be genuine and designed to prevent A from reaching any correct conclusion."
+    ],
+    Relevance_Violating:[
+      "The Maxim of Relevance requires speakers to say things that connect to the current conversation. Here, the speaker introduces genuinely unrelated content not to communicate indirectly, but to mislead — this is a violation. Unlike flouting, where the apparent irrelevance is a cooperative signal that invites inference, violation involves deploying off-topic material with the deliberate intent to confuse, derail, or distract the listener from the real issue.",
+      "Grice's Maxim of Relevance is violated when a speaker introduces irrelevant material not to communicate indirectly, but to obstruct understanding. The response has no real connection to the question — and that disconnection is intentional and deceptive. This distinguishes it from flouting, where the listener is expected to find a hidden link. Here, there is no link to find; the purpose is misdirection.",
+      "Violating the Maxim of Relevance means contributing something genuinely unrelated to the conversation not as an indirect communicative act, but as deliberate misdirection. Unlike flouting — where an apparently off-topic response contains an inferable connection — a violation offers no real communicative link. The speaker's goal here is to distract or confuse the listener, undermining the cooperative basis of conversation.",
+      "The Maxim of Relevance is violated here because the speaker's contribution is truly off-topic and is designed to mislead rather than to communicate indirectly. This is crucially different from flouting, in which the apparent irrelevance is meaningful and recoverable. In a violation, no amount of inferential effort will yield a genuine communicative connection — the irrelevance is the deception.",
+      "Here, the Maxim of Relevance is violated through the deliberate use of unrelated content to deflect, confuse, or deceive. Unlike flouting — where the listener can bridge the gap between the response and the question — violation involves a genuine communicative dead end: the off-topic contribution is a smokescreen.",
+      "A violation of the Maxim of Relevance occurs when off-topic content is used not to communicate indirectly, but to obstruct or mislead. The speaker's response has no real bearing on A's question, and that is by design. Flouting would leave the door open for inference; violation closes it, ensuring the listener cannot reach a correct understanding.",
+      "The Maxim of Relevance is violated when irrelevant contributions are made to deceive rather than to imply. This exchange illustrates that: the response is genuinely unrelated to the question and is designed to derail or distract, not to communicate obliquely. The absence of any inferable connection distinguishes it from flouting, which always preserves a path to meaning.",
+      "Here, the Relevance maxim is violated: the speaker's contribution is not merely superficially off-topic but genuinely disconnected from the question, and the disconnection serves a deceptive purpose. Flouting Relevance involves an indirect reply the listener can decode; violating it means the irrelevance is the endpoint — no inference will recover the real picture."
+    ],
+    Manner_Flouting:[
+      "The Maxim of Manner requires speakers to be clear, brief, and orderly — avoiding obscurity and unnecessary complexity. Here, B's response is conspicuously convoluted, verbose, or roundabout, which constitutes flouting. The deliberate departure from clarity is itself meaningful: A is expected to notice the unusual style and infer something from it — often that B is being evasive, ironically formal, or strategically vague. Violating Manner would involve being obscure with the genuine intent to confuse or conceal.",
+      "Grice's Maxim of Manner asks speakers to express themselves clearly and concisely. B's response here is anything but — it is unnecessarily complex, long-winded, or oddly abstract in a way that draws attention to itself. This is flouting: the stylistic excess is communicative, signalling something beyond the literal words. A is expected to notice the deviation and draw an inference from it. Violating Manner would mean using obscure language with the deliberate aim of preventing comprehension.",
+      "The Maxim of Manner is flouted here through B's deliberately over-complicated, verbose, or evasive response. Rather than answering plainly, B wraps a simple message in elaborate language, inviting A to infer something from the unusual register. This is cooperative flouting: the stylistic choice is visible and meaningful, and A is expected to read between the lines. Violation of Manner involves deliberate obscurity designed to confuse or deceive without any communicative payoff.",
+      "B flouts the Maxim of Manner by responding in a way that is far more complex, roundabout, or verbose than the situation requires. The departure from clarity is deliberate and visible — it is a communicative act in itself, signalling something through the style of the response rather than its content alone. This is the hallmark of flouting: the listener is expected to notice and interpret the deviation. Violating Manner would involve using obscurity to genuinely obstruct the listener's understanding.",
+      "Here, the Maxim of Manner is flouted. B could have answered simply and directly but instead responds with an elaborate, technical, or circuitous formulation. The excessive complexity is not accidental — it signals something, whether evasiveness, ironic distance, or deliberate formality. A is expected to read past the surface and infer the implied meaning. This distinguishes flouting from violation: a violator uses obscurity to genuinely obstruct comprehension, not to communicate through it.",
+      "The Maxim of Manner — be clear, brief, and orderly — is deliberately flouted in this exchange. B's response is far more convoluted or elaborate than necessary, and that very excess is communicative. The unusual style invites A to ask: why is B responding this way? The answer to that question is often the real message. Violating Manner would mean using obscure language not to signal anything, but to genuinely prevent understanding.",
+      "B's response flouts the Maxim of Manner through its conspicuous verbosity, abstraction, or roundabout construction. Instead of saying something plainly, B wraps it in unnecessarily complex language — and that wrapping carries meaning. A is expected to notice the stylistic oddity and infer what lies behind it. This visible, cooperative deviation is flouting. A violation would involve the same obscurity deployed deceptively, to prevent A from understanding rather than to prompt a richer inference.",
+      "The Maxim of Manner requires clarity and brevity. B's response here is a marked departure from that norm — long-winded, abstract, or oddly formal in a way that signals something beyond the literal content. This is flouting: B deliberately breaks the maxim to communicate indirectly through style. The over-complicated response is itself the message. Violating Manner would mean using the same obscurity not as a signal, but as a genuine attempt to confuse or conceal information from the listener."
+    ],
+    Manner_Violating:[
+      "The Maxim of Manner requires speakers to be clear and unambiguous. Here, the speaker's response is deliberately obscure not to communicate through stylistic choice, but to prevent understanding. This is a violation: the obscurity is covert and deceptive, designed to leave the listener confused without any cooperative communicative payoff. Flouting Manner involves visible, meaningful complexity that invites inference; violation uses it as a tool of concealment.",
+      "Grice's Maxim of Manner is violated when obscurity or ambiguity is used with genuine deceptive intent. The speaker's unclear response is not a signal or stylistic choice meant to be decoded — it is designed to prevent the listener from extracting useful information. Flouting Manner means being deliberately complicated in a way that communicates something; violating it means being deliberately complicated in a way that communicates nothing by design.",
+      "The Maxim of Manner is violated here. The speaker's obscure or convoluted response is not a cooperative communicative act — there is no implicature to be inferred, no meaning to be recovered through the unusual style. Instead, the lack of clarity is deployed with the intent to confuse or conceal. This distinguishes violation from flouting, where the stylistic excess is itself meaningful and the listener is expected to read past it.",
+      "Violating the Maxim of Manner means using obscurity or ambiguity with the intent to obstruct rather than to signal. The speaker's response is unclear in a way that prevents rather than prompts understanding. This contrasts with flouting, which uses deliberate complexity as a communicative device the listener is expected to decode. In this violation, no amount of inferential effort will recover a coherent meaning, because none was intended.",
+      "The Maxim of Manner is violated in this exchange because the speaker uses deliberate obscurity as a tool of deception. The unclear or ambiguous response is not a stylistic signal that invites inference — it is a barrier to understanding, constructed with the intent that the listener will not see through it. Flouting Manner involves visible, meaningful complexity; violation involves hidden complexity whose purpose is concealment.",
+      "Here, Manner is violated. The obscurity in the speaker's response is not an invitation to infer — it is a form of deception by obfuscation. Unlike flouting, where the roundabout style communicates something attentive listeners can recover, this violation ensures the listener cannot reach an accurate understanding, which is precisely the speaker's intention.",
+      "The Maxim of Manner — be clear and orderly — is violated through deliberate obfuscation. The speaker's unclear response is designed to prevent comprehension, not to achieve it indirectly. This is the critical distinction from flouting: a flouter uses visible complexity to communicate obliquely; a violator uses it to foreclose communication entirely, leaving the listener without the tools to infer the truth.",
+      "Violating Manner means using obscurity not as a communicative tool but as a weapon of concealment. The speaker deliberately makes their response unclear with the intent to confuse or mislead, rather than to signal something through stylistic choice. Flouting Manner is always cooperative — the complexity carries meaning the listener is expected to decode. This violation carries no such meaning; its purpose is to obstruct."
+    ]
+  };
+  const key = q.maxim+"_"+q.type;
+  const pool = T[key] || T["Quantity_Flouting"];
+  return pool[q.id % pool.length];
+}
+
+function nextQuestion(){
+  idx++;
+  if(idx>=pool.length){ showDone(); return; }
+  renderQ();
+}
+
+function showDone(){
+  document.getElementById('card').style.display='none';
+  const ds = document.getElementById('done-screen');
+  ds.classList.add('show');
+  const pct = total>0?Math.round((score/total)*100):0;
+  document.getElementById('done-emoji').textContent = pct>=80?'🏆':pct>=50?'🎓':'📚';
+  document.getElementById('done-score').innerHTML = `${score}<span style="color:#555;font-size:26px">/${total}</span>`;
+  document.getElementById('done-pct').textContent = pct+'% accuracy';
+}
+
+function restart(){
+  pool = currentFilter==="All"?shuffle([...ALL_Q]):shuffle(ALL_Q.filter(q=>q.maxim===currentFilter));
+  idx=0; score=0; total=0; submitted=false; chosenMaxim=null; chosenType=null;
+  document.getElementById('done-screen').classList.remove('show');
+  document.getElementById('card').style.display='flex';
+  renderQ();
+}
+
+function toggleInfo(){
+  infoOpen=!infoOpen;
+  document.getElementById('info-panel').classList.toggle('show',infoOpen);
+}
+
+// init
+renderQ();
+</script>
+</body>
+</html>
